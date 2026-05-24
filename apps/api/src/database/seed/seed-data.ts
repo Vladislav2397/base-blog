@@ -31,6 +31,13 @@ export const seedUsers: SeedUser[] = [
         role: 'user',
         password: 'password123',
     },
+    {
+        id: 'admin-1',
+        email: 'admin@example.com',
+        name: 'Администратор',
+        role: 'admin',
+        password: 'admin12345',
+    },
 ]
 
 export const seedArticles: SeedArticle[] = [

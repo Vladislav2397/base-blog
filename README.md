@@ -14,6 +14,7 @@ apps/
 
 - Node.js `^20.19.0` или `>=22.12.0`
 - npm `10.x`
+- Docker и Docker Compose (для запуска в контейнерах)
 
 ## Установка
 
@@ -31,6 +32,23 @@ npm run dev
 
 - Frontend: http://localhost:5173
 - Backend: http://localhost:3000
+
+Запуск в Docker (production-like, одна команда):
+
+```sh
+npm run docker:up
+```
+
+- Приложение: http://localhost:8080 (порт можно задать через `WEB_PORT`)
+- API доступен через nginx по пути `/api`
+- SQLite хранится в volume `api-data`
+- При первом старте БД заполняется тестовыми данными (`user@example.com` / `password123`)
+
+Остановка:
+
+```sh
+npm run docker:down
+```
 
 Сборка всех приложений:
 

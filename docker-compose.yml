@@ -1,0 +1,28 @@
+services:
+    api:
+        build:
+            context: .
+            dockerfile: Dockerfile.api
+        environment:
+            DATABASE_PATH: /data/baseblog.sqlite
+            NODE_ENV: production
+            PORT: '3000'
+        volumes:
+            - api-data:/data
+        expose:
+            - '3000'
+        restart: unless-stopped
+
+    web:
+        build:
+            context: .
+            dockerfile: Dockerfile.web
+        ports:
+            - '${WEB_PORT:-8080}:80'
+        depends_on:
+            api:
+                condition: service_healthy
+        restart: unless-stopped
+
+volumes:
+    api-data:

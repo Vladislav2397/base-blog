@@ -26,3 +26,12 @@ export interface ArticlesListResponseDto {
     limit: number
     totalPages: number
 }
+
+export interface UpdateArticleDto {
+    title?: string
+    excerpt?: string
+    content?: string
+    category?: string
+    tags?: string[]
+    publishedAt?: string
+}

@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.turbo
+coverage
+**/.eslintcache
+.git
+.gitignore
+.cursor
+**/__screenshots__
+*.sqlite
+apps/api/data
+*.log
+.DS_Store
+**/*.tsbuildinfo
+**/cypress

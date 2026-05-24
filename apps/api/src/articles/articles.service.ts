@@ -7,6 +7,7 @@ import type {
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
+    UpdateArticleDto,
 } from '@base-blog/contracts'
 import { ArticleEntity } from '../database/entities/article.entity'
 import { ArticleLikeEntity } from '../database/entities/article-like.entity'
@@ -95,6 +96,64 @@ export class ArticlesService {
         const likesCount = await this.getLikesCount(articleId)
 
         return this.toPreview(article, likesCount)
+    }
+
+    async findAllForAdmin(): Promise<ArticlesListResponseDto> {
+        const articles = await this.articlesRepository.find({
+            order: { publishedAt: 'DESC' },
+        })
+        const likesCounts = await this.getLikesCounts(
+            articles.map(article => article.id),
+        )
+        const items = articles.map(article =>
+            this.toPreview(article, likesCounts.get(article.id) ?? 0),
+        )
+
+        return {
+            items,
+            total: articles.length,
+            page: 1,
+            limit: articles.length,
+            totalPages: 1,
+        }
+    }
+
+    async update(id: string, data: UpdateArticleDto): Promise<ArticleDto> {
+        const article = await this.articlesRepository.findOneBy({ id })
+
+        if (!article) {
+            throw new NotFoundException('Статья не найдена')
+        }
+
+        if (data.title !== undefined) {
+            article.title = data.title
+        }
+
+        if (data.excerpt !== undefined) {
+            article.excerpt = data.excerpt
+        }
+
+        if (data.content !== undefined) {
+            article.content = data.content
+        }
+
+        if (data.category !== undefined) {
+            article.category = data.category
+        }
+
+        if (data.tags !== undefined) {
+            article.tags = data.tags
+        }
+
+        if (data.publishedAt !== undefined) {
+            article.publishedAt = data.publishedAt
+        }
+
+        await this.articlesRepository.save(article)
+
+        const likesCount = await this.getLikesCount(id)
+
+        return this.toArticle(article, likesCount)
     }
 
     async findLikedByUser(userId: string): Promise<ArticlePreviewDto[]> {

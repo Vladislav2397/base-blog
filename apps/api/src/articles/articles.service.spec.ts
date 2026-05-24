@@ -50,7 +50,7 @@ function createQueryBuilderMock(rows: { articleId: string; count: string }[]) {
 describe('ArticlesService', () => {
     let service: ArticlesService
     let articlesRepository: jest.Mocked<
-        Pick<Repository<ArticleEntity>, 'find' | 'findOneBy'>
+        Pick<Repository<ArticleEntity>, 'find' | 'findOneBy' | 'save'>
     >
     let articleLikesRepository: jest.Mocked<
         Pick<
@@ -63,6 +63,7 @@ describe('ArticlesService', () => {
         articlesRepository = {
             find: jest.fn(),
             findOneBy: jest.fn(),
+            save: jest.fn(),
         }
 
         articleLikesRepository = {
@@ -189,6 +190,57 @@ describe('ArticlesService', () => {
 
             expect(articleLikesRepository.save).not.toHaveBeenCalled()
             expect(result.likesCount).toBe(1)
+        })
+    })
+
+    describe('findAllForAdmin', () => {
+        it('returns all articles without pagination', async () => {
+            articlesRepository.find.mockResolvedValue([article1, article2, article3])
+            articleLikesRepository.createQueryBuilder.mockReturnValue(
+                createQueryBuilderMock([
+                    { articleId: '1', count: '1' },
+                    { articleId: '2', count: '2' },
+                    { articleId: '3', count: '0' },
+                ]),
+            )
+
+            const result = await service.findAllForAdmin()
+
+            expect(result.items).toHaveLength(3)
+            expect(result.total).toBe(3)
+            expect(result.page).toBe(1)
+            expect(result.totalPages).toBe(1)
+        })
+    })
+
+    describe('update', () => {
+        it('updates article fields and returns ArticleDto', async () => {
+            articlesRepository.findOneBy.mockResolvedValue({ ...article1 })
+            articlesRepository.save.mockImplementation(async article => article)
+            articleLikesRepository.countBy.mockResolvedValue(2)
+
+            const result = await service.update('1', {
+                title: 'Updated title',
+                content: '<p>Updated</p>',
+            })
+
+            expect(articlesRepository.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    title: 'Updated title',
+                    content: '<p>Updated</p>',
+                }),
+            )
+            expect(result.title).toBe('Updated title')
+            expect(result.content).toBe('<p>Updated</p>')
+            expect(result.likesCount).toBe(2)
+        })
+
+        it('throws NotFoundException when article is missing', async () => {
+            articlesRepository.findOneBy.mockResolvedValue(null)
+
+            await expect(
+                service.update('missing', { title: 'New' }),
+            ).rejects.toThrow(NotFoundException)
         })
     })
 

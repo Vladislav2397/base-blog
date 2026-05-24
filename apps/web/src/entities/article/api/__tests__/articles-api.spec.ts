@@ -11,7 +11,7 @@ const apiFetchMock =
     vi.fn<(path: string, init?: RequestInit) => Promise<unknown>>()
 
 vi.mock('@/shared/api', () => ({
-    apiFetch: (...args: unknown[]) => apiFetchMock(...args),
+    apiFetch: (path: string, init?: RequestInit) => apiFetchMock(path, init),
     createAuthHeaders: (token: string | null | undefined) =>
         token ? { Authorization: `Bearer ${token}` } : {},
 }))

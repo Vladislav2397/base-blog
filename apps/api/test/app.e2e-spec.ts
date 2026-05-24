@@ -3,6 +3,7 @@ process.env.DATABASE_PATH = ':memory:'
 import { INestApplication } from '@nestjs/common'
 import { Test, TestingModule } from '@nestjs/testing'
 import type {
+    AdminUsersListResponseDto,
     ArticleDto,
     ArticlePreviewDto,
     ArticlesListResponseDto,
@@ -125,6 +126,82 @@ describe('BaseBlog API (e2e)', () => {
                 expect(Array.isArray(body)).toBe(true)
                 expect(body.length).toBeGreaterThan(0)
             })
+    })
+
+    describe('admin', () => {
+        async function loginAsAdmin(): Promise<string> {
+            const response = await request(app.getHttpServer())
+                .post('/api/auth/login')
+                .send({ email: 'admin@example.com', password: 'admin12345' })
+                .expect(201)
+
+            return getBody<AuthResponseDto>(response).token
+        }
+
+        it('/api/admin/articles (GET) returns all articles for admin', async () => {
+            const token = await loginAsAdmin()
+
+            return request(app.getHttpServer())
+                .get('/api/admin/articles')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<ArticlesListResponseDto>(response)
+                    expect(body.items).toHaveLength(3)
+                    expect(body.total).toBe(3)
+                })
+        })
+
+        it('/api/admin/articles/:id (PATCH) updates article', async () => {
+            const token = await loginAsAdmin()
+
+            return request(app.getHttpServer())
+                .patch('/api/admin/articles/1')
+                .set('Authorization', `Bearer ${token}`)
+                .send({ title: 'Обновлённый заголовок' })
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<ArticleDto>(response)
+                    expect(body.title).toBe('Обновлённый заголовок')
+                })
+        })
+
+        it('/api/admin/users (GET) returns users with liked articles', async () => {
+            const token = await loginAsAdmin()
+
+            return request(app.getHttpServer())
+                .get('/api/admin/users')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<AdminUsersListResponseDto>(response)
+                    expect(body.total).toBeGreaterThanOrEqual(2)
+                    const regularUser = body.items.find(
+                        item => item.email === 'user@example.com',
+                    )
+                    expect(regularUser?.likedArticles.length).toBeGreaterThan(0)
+                })
+        })
+
+        it('rejects non-admin user', async () => {
+            const loginResponse = await request(app.getHttpServer())
+                .post('/api/auth/login')
+                .send({ email: 'user@example.com', password: 'password123' })
+                .expect(201)
+
+            const { token } = getBody<AuthResponseDto>(loginResponse)
+
+            return request(app.getHttpServer())
+                .get('/api/admin/articles')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(403)
+        })
+
+        it('requires auth', () => {
+            return request(app.getHttpServer())
+                .get('/api/admin/articles')
+                .expect(401)
+        })
     })
 
     describe('negative scenarios', () => {
