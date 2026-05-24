@@ -4,17 +4,30 @@ import {
     Injectable,
     UnauthorizedException,
 } from '@nestjs/common'
+import { InjectRepository } from '@nestjs/typeorm'
 import { randomUUID } from 'node:crypto'
+import { Repository } from 'typeorm'
 
-import { mockUsers } from '../common/mock/mock-store'
-import type { User, UserPublic } from '../common/types'
+import { AuthTokenEntity } from '../database/entities/auth-token.entity'
+import { UserEntity } from '../database/entities/user.entity'
+import type { UserPublic } from '../common/types'
+import { hashPassword, verifyPassword } from '../common/utils/password'
 import { toPublicUser } from '../common/utils/user.mapper'
 
 @Injectable()
 export class AuthService {
-    private readonly tokens = new Map<string, string>()
+    constructor(
+        @InjectRepository(UserEntity)
+        private readonly usersRepository: Repository<UserEntity>,
+        @InjectRepository(AuthTokenEntity)
+        private readonly authTokensRepository: Repository<AuthTokenEntity>,
+    ) {}
 
-    register(email: string, password: string, name?: string): { token: string; user: UserPublic } {
+    async register(
+        email: string,
+        password: string,
+        name?: string,
+    ): Promise<{ token: string; user: UserPublic }> {
         const normalizedEmail = email.trim().toLowerCase()
 
         if (!normalizedEmail || !password) {
@@ -25,52 +38,48 @@ export class AuthService {
             throw new BadRequestException('Пароль должен быть не короче 6 символов')
         }
 
-        const exists = mockUsers.some((user) => user.email === normalizedEmail)
+        const exists = await this.usersRepository.existsBy({ email: normalizedEmail })
 
         if (exists) {
             throw new ConflictException('Пользователь с таким email уже существует')
         }
 
-        const user: User = {
+        const user = await this.usersRepository.save({
             id: `user-${randomUUID()}`,
             email: normalizedEmail,
             name: name?.trim() || normalizedEmail.split('@')[0],
             role: 'user',
-            password,
-        }
-
-        mockUsers.push(user)
+            passwordHash: await hashPassword(password),
+        })
 
         return this.issueToken(user)
     }
 
-    login(email: string, password: string): { token: string; user: UserPublic } {
+    async login(email: string, password: string): Promise<{ token: string; user: UserPublic }> {
         const normalizedEmail = email.trim().toLowerCase()
-        const user = mockUsers.find(
-            (item) => item.email === normalizedEmail && item.password === password,
-        )
+        const user = await this.usersRepository.findOneBy({ email: normalizedEmail })
 
-        if (!user) {
+        if (!user || !(await verifyPassword(password, user.passwordHash))) {
             throw new UnauthorizedException('Неверный email или пароль')
         }
 
         return this.issueToken(user)
     }
 
-    getUserByToken(token: string): UserPublic | null {
-        const userId = this.tokens.get(token)
+    async getUserByToken(token: string): Promise<UserPublic | null> {
+        const authToken = await this.authTokensRepository.findOneBy({ token })
 
-        if (!userId) {
+        if (!authToken) {
             return null
         }
 
-        const user = mockUsers.find((item) => item.id === userId)
+        const user = await this.usersRepository.findOneBy({ id: authToken.userId })
 
         return user ? toPublicUser(user) : null
     }
 
-    getProfile(token: string): UserPublic {
-        const user = this.getUserByToken(token)
+    async getProfile(token: string): Promise<UserPublic> {
+        const user = await this.getUserByToken(token)
 
         if (!user) {
             throw new UnauthorizedException('Недействительный токен')
@@ -79,9 +88,13 @@ export class AuthService {
         return user
     }
 
-    private issueToken(user: User): { token: string; user: UserPublic } {
+    private async issueToken(user: UserEntity): Promise<{ token: string; user: UserPublic }> {
         const token = `mock-token-${user.id}-${randomUUID()}`
-        this.tokens.set(token, user.id)
+
+        await this.authTokensRepository.save({
+            token,
+            userId: user.id,
+        })
 
         return {
             token,

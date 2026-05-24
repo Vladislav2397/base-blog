@@ -1,11 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { InjectRepository } from '@nestjs/typeorm'
+import { In, Repository } from 'typeorm'
 
-import {
-    articleLikes,
-    mockArticles,
-    userLikedArticles,
-} from '../common/mock/mock-store'
 import type { Article, ArticlePreview } from '../common/types'
+import { ArticleEntity } from '../database/entities/article.entity'
+import { ArticleLikeEntity } from '../database/entities/article-like.entity'
 
 export interface ArticlesListQuery {
     page?: number
@@ -24,27 +23,36 @@ export interface ArticlesListResponse {
 
 @Injectable()
 export class ArticlesService {
-    findAll(query: ArticlesListQuery): ArticlesListResponse {
+    constructor(
+        @InjectRepository(ArticleEntity)
+        private readonly articlesRepository: Repository<ArticleEntity>,
+        @InjectRepository(ArticleLikeEntity)
+        private readonly articleLikesRepository: Repository<ArticleLikeEntity>,
+    ) {}
+
+    async findAll(query: ArticlesListQuery): Promise<ArticlesListResponse> {
         const page = Math.max(1, query.page ?? 1)
         const limit = Math.min(50, Math.max(1, query.limit ?? 10))
 
-        let items = [...mockArticles]
+        let articles = await this.articlesRepository.find({
+            order: { publishedAt: 'DESC' },
+        })
 
         if (query.category) {
-            items = items.filter((article) => article.category === query.category)
+            articles = articles.filter((article) => article.category === query.category)
         }
 
         if (query.tag) {
-            items = items.filter((article) => article.tags.includes(query.tag!))
+            articles = articles.filter((article) => article.tags.includes(query.tag!))
         }
 
-        const total = items.length
+        const total = articles.length
         const totalPages = Math.max(1, Math.ceil(total / limit))
         const offset = (page - 1) * limit
-        const slice = items.slice(offset, offset + limit).map((article) => this.toPreview(article))
+        const items = articles.slice(offset, offset + limit).map((article) => this.toPreview(article))
 
         return {
-            items: slice,
+            items,
             total,
             page,
             limit,
@@ -52,47 +60,69 @@ export class ArticlesService {
         }
     }
 
-    findOne(id: string): Article {
-        const article = mockArticles.find((item) => item.id === id)
+    async findOne(id: string): Promise<Article> {
+        const article = await this.articlesRepository.findOneBy({ id })
 
         if (!article) {
             throw new NotFoundException('Статья не найдена')
         }
 
-        return { ...article }
+        return this.toArticle(article)
     }
 
-    like(articleId: string, userId: string): ArticlePreview {
-        const article = mockArticles.find((item) => item.id === articleId)
+    async like(articleId: string, userId: string): Promise<ArticlePreview> {
+        const article = await this.articlesRepository.findOneBy({ id: articleId })
 
         if (!article) {
             throw new NotFoundException('Статья не найдена')
         }
 
-        const likedBy = articleLikes.get(articleId) ?? new Set<string>()
+        const existingLike = await this.articleLikesRepository.findOneBy({
+            userId,
+            articleId,
+        })
 
-        if (!likedBy.has(userId)) {
-            likedBy.add(userId)
-            articleLikes.set(articleId, likedBy)
+        if (!existingLike) {
+            await this.articleLikesRepository.save({ userId, articleId })
+            await this.articlesRepository.increment({ id: articleId }, 'likesCount', 1)
             article.likesCount += 1
-
-            const userLikes = userLikedArticles.get(userId) ?? new Set<string>()
-            userLikes.add(articleId)
-            userLikedArticles.set(userId, userLikes)
         }
 
         return this.toPreview(article)
     }
 
-    findLikedByUser(userId: string): ArticlePreview[] {
-        const likedIds = userLikedArticles.get(userId) ?? new Set<string>()
+    async findLikedByUser(userId: string): Promise<ArticlePreview[]> {
+        const likes = await this.articleLikesRepository.find({
+            where: { userId },
+        })
 
-        return mockArticles
-            .filter((article) => likedIds.has(article.id))
-            .map((article) => this.toPreview(article))
+        if (likes.length === 0) {
+            return []
+        }
+
+        const articleIds = likes.map((like) => like.articleId)
+        const articles = await this.articlesRepository.find({
+            where: { id: In(articleIds) },
+            order: { publishedAt: 'DESC' },
+        })
+
+        return articles.map((article) => this.toPreview(article))
     }
 
-    private toPreview(article: Article): ArticlePreview {
+    private toArticle(article: ArticleEntity): Article {
+        return {
+            id: article.id,
+            title: article.title,
+            excerpt: article.excerpt,
+            content: article.content,
+            category: article.category,
+            tags: article.tags,
+            likesCount: article.likesCount,
+            publishedAt: article.publishedAt,
+        }
+    }
+
+    private toPreview(article: ArticleEntity): ArticlePreview {
         return {
             id: article.id,
             title: article.title,

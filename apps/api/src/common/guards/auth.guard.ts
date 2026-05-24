@@ -12,7 +12,7 @@ import { AuthService } from '../../auth/auth.service'
 export class AuthGuard implements CanActivate {
     constructor(private readonly authService: AuthService) {}
 
-    canActivate(context: ExecutionContext): boolean {
+    async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest<Request>()
         const header = request.headers.authorization
 
@@ -21,7 +21,7 @@ export class AuthGuard implements CanActivate {
         }
 
         const token = header.slice('Bearer '.length).trim()
-        const user = this.authService.getUserByToken(token)
+        const user = await this.authService.getUserByToken(token)
 
         if (!user) {
             throw new UnauthorizedException('Недействительный токен')

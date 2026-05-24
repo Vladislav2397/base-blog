@@ -1,6 +1,40 @@
-import type { Article, User } from '../types'
+import type { UserRole } from '../../common/types'
 
-export const mockArticles: Article[] = [
+export interface SeedUser {
+    id: string
+    email: string
+    name: string
+    role: UserRole
+    password: string
+}
+
+export interface SeedArticle {
+    id: string
+    title: string
+    excerpt: string
+    content: string
+    category: string
+    tags: string[]
+    likesCount: number
+    publishedAt: string
+}
+
+export interface SeedLike {
+    userId: string
+    articleId: string
+}
+
+export const seedUsers: SeedUser[] = [
+    {
+        id: 'user-1',
+        email: 'user@example.com',
+        name: 'Тестовый пользователь',
+        role: 'user',
+        password: 'password123',
+    },
+]
+
+export const seedArticles: SeedArticle[] = [
     {
         id: '1',
         title: 'Добро пожаловать в BaseBlog',
@@ -9,7 +43,7 @@ export const mockArticles: Article[] = [
             '<p>BaseBlog — минимальный блог с фронтендом на Vue и API на NestJS.</p><p>Это моковая статья для разработки интерфейса.</p>',
         category: 'Новости',
         tags: ['baseblog', 'mvp'],
-        likesCount: 3,
+        likesCount: 0,
         publishedAt: '2026-05-20',
     },
     {
@@ -20,7 +54,7 @@ export const mockArticles: Article[] = [
             '<h2>Слои</h2><p>app, pages, widgets, features, entities, shared — от общего к частному.</p>',
         category: 'Разработка',
         tags: ['fsd', 'frontend'],
-        likesCount: 12,
+        likesCount: 0,
         publishedAt: '2026-05-22',
     },
     {
@@ -36,23 +70,7 @@ export const mockArticles: Article[] = [
     },
 ]
 
-export const mockUsers: User[] = [
-    {
-        id: 'user-1',
-        email: 'user@example.com',
-        name: 'Тестовый пользователь',
-        role: 'user',
-        password: 'password123',
-    },
+export const seedLikes: SeedLike[] = [
+    { userId: 'user-1', articleId: '1' },
+    { userId: 'user-1', articleId: '2' },
 ]
-
-/** articleId -> Set of userId */
-export const articleLikes = new Map<string, Set<string>>()
-
-/** userId -> Set of articleId */
-export const userLikedArticles = new Map<string, Set<string>>()
-
-articleLikes.set('1', new Set(['user-1']))
-articleLikes.set('2', new Set(['user-1']))
-
-userLikedArticles.set('user-1', new Set(['1', '2']))
