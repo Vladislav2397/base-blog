@@ -7,7 +7,8 @@ import {
     likeArticle,
 } from '../articles-api'
 
-const apiFetchMock = vi.fn()
+const apiFetchMock =
+    vi.fn<(path: string, init?: RequestInit) => Promise<unknown>>()
 
 vi.mock('@/shared/api', () => ({
     apiFetch: (...args: unknown[]) => apiFetchMock(...args),

@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
 
+import type { AuthResponseDto } from '@base-blog/contracts'
+
 import { AuthForm } from '@/features/auth'
 
 function createTestRouter() {
@@ -49,15 +51,17 @@ describe('AuthForm', () => {
         const { useAuthStore } = await import('@/features/auth')
         const authStore = useAuthStore()
 
-        authStore.login = vi.fn().mockResolvedValue({
-            token: 'token',
-            user: {
-                id: '1',
-                email: 'user@example.com',
-                name: 'User',
-                role: 'user',
-            },
-        })
+        authStore.login = vi
+            .fn<(email: string, password: string) => Promise<AuthResponseDto>>()
+            .mockResolvedValue({
+                token: 'token',
+                user: {
+                    id: '1',
+                    email: 'user@example.com',
+                    name: 'User',
+                    role: 'user',
+                },
+            })
 
         await wrapper.find('input[name="email"]').setValue('user@example.com')
         await wrapper.find('input[name="password"]').setValue('123456')

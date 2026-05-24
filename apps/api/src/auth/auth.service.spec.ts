@@ -83,7 +83,10 @@ describe('AuthService', () => {
         it('returns AuthResponseDto and saves token', async () => {
             usersRepository.findOneBy.mockResolvedValue(existingUser)
 
-            const result = await service.login('user@example.com', 'password123')
+            const result = await service.login(
+                'user@example.com',
+                'password123',
+            )
 
             expect(result.token).toBeDefined()
             expect(result.user.email).toBe('user@example.com')
@@ -106,7 +109,9 @@ describe('AuthService', () => {
     describe('register', () => {
         it('creates user with hashed password and role user', async () => {
             usersRepository.existsBy.mockResolvedValue(false)
-            usersRepository.save.mockImplementation(async user => user)
+            usersRepository.save.mockImplementation((user: UserEntity) =>
+                Promise.resolve(user),
+            )
 
             const result = await service.register(
                 'new@example.com',
@@ -126,9 +131,9 @@ describe('AuthService', () => {
         })
 
         it('throws BadRequestException for short password', async () => {
-            await expect(service.register('a@b.com', '123')).rejects.toBeInstanceOf(
-                BadRequestException,
-            )
+            await expect(
+                service.register('a@b.com', '123'),
+            ).rejects.toBeInstanceOf(BadRequestException)
         })
 
         it('throws ConflictException for duplicate email', async () => {

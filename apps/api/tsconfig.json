@@ -22,6 +22,6 @@
         "strictBindCallApply": true,
         "noFallthroughCasesInSwitch": true
     },
-    "include": ["src/**/*"],
+    "include": ["src/**/*", "test/**/*"],
     "files": ["src/common/types/express.d.ts"]
 }

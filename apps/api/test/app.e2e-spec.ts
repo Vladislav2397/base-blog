@@ -2,10 +2,21 @@ process.env.DATABASE_PATH = ':memory:'
 
 import { INestApplication } from '@nestjs/common'
 import { Test, TestingModule } from '@nestjs/testing'
+import type {
+    ArticleDto,
+    ArticlePreviewDto,
+    ArticlesListResponseDto,
+    AuthResponseDto,
+    UserDto,
+} from '@base-blog/contracts'
 import request from 'supertest'
 import { App } from 'supertest/types'
 
 import { AppModule } from './../src/app.module'
+
+function getBody<T>(response: { body: unknown }): T {
+    return response.body as T
+}
 
 describe('BaseBlog API (e2e)', () => {
     let app: INestApplication<App>
@@ -36,8 +47,9 @@ describe('BaseBlog API (e2e)', () => {
             .get('/api/articles')
             .expect(200)
             .expect(response => {
-                expect(response.body.items).toHaveLength(3)
-                expect(response.body.total).toBe(3)
+                const body = getBody<ArticlesListResponseDto>(response)
+                expect(body.items).toHaveLength(3)
+                expect(body.total).toBe(3)
             })
     })
 
@@ -46,8 +58,9 @@ describe('BaseBlog API (e2e)', () => {
             .get('/api/articles/1')
             .expect(200)
             .expect(response => {
-                expect(response.body.title).toContain('BaseBlog')
-                expect(response.body.content).toBeDefined()
+                const body = getBody<ArticleDto>(response)
+                expect(body.title).toContain('BaseBlog')
+                expect(body.content).toBeDefined()
             })
     })
 
@@ -57,8 +70,9 @@ describe('BaseBlog API (e2e)', () => {
             .send({ email: 'user@example.com', password: 'password123' })
             .expect(201)
 
-        expect(response.body.user.role).toBe('user')
-        expect(response.body.token).toBeDefined()
+        const body = getBody<AuthResponseDto>(response)
+        expect(body.user.role).toBe('user')
+        expect(body.token).toBeDefined()
     })
 
     it('/api/auth/register (POST)', () => {
@@ -71,36 +85,45 @@ describe('BaseBlog API (e2e)', () => {
             })
             .expect(201)
             .expect(response => {
-                expect(response.body.user.role).toBe('user')
+                const body = getBody<AuthResponseDto>(response)
+                expect(body.user.role).toBe('user')
             })
     })
 
     it('/api/articles/:id/like (POST) requires auth', async () => {
-        const login = await request(app.getHttpServer())
+        const loginResponse = await request(app.getHttpServer())
             .post('/api/auth/login')
             .send({ email: 'user@example.com', password: 'password123' })
+            .expect(201)
+
+        const { token } = getBody<AuthResponseDto>(loginResponse)
 
         return request(app.getHttpServer())
             .post('/api/articles/3/like')
-            .set('Authorization', `Bearer ${login.body.token}`)
+            .set('Authorization', `Bearer ${token}`)
             .expect(201)
             .expect(response => {
-                expect(response.body.likesCount).toBe(1)
+                const body = getBody<ArticlePreviewDto>(response)
+                expect(body.likesCount).toBe(1)
             })
     })
 
     it('/api/articles/liked (GET)', async () => {
-        const login = await request(app.getHttpServer())
+        const loginResponse = await request(app.getHttpServer())
             .post('/api/auth/login')
             .send({ email: 'user@example.com', password: 'password123' })
+            .expect(201)
+
+        const { token } = getBody<AuthResponseDto>(loginResponse)
 
         return request(app.getHttpServer())
             .get('/api/articles/liked')
-            .set('Authorization', `Bearer ${login.body.token}`)
+            .set('Authorization', `Bearer ${token}`)
             .expect(200)
             .expect(response => {
-                expect(Array.isArray(response.body)).toBe(true)
-                expect(response.body.length).toBeGreaterThan(0)
+                const body = getBody<ArticlePreviewDto[]>(response)
+                expect(Array.isArray(body)).toBe(true)
+                expect(body.length).toBeGreaterThan(0)
             })
     })
 
@@ -119,11 +142,15 @@ describe('BaseBlog API (e2e)', () => {
         })
 
         it('/api/articles/liked (GET) requires auth', () => {
-            return request(app.getHttpServer()).get('/api/articles/liked').expect(401)
+            return request(app.getHttpServer())
+                .get('/api/articles/liked')
+                .expect(401)
         })
 
         it('/api/articles/:id (GET) returns 404 for missing article', () => {
-            return request(app.getHttpServer()).get('/api/articles/missing').expect(404)
+            return request(app.getHttpServer())
+                .get('/api/articles/missing')
+                .expect(404)
         })
 
         it('/api/auth/register (POST) rejects duplicate email', () => {
@@ -138,17 +165,21 @@ describe('BaseBlog API (e2e)', () => {
         })
 
         it('/api/auth/me (GET) returns profile for valid token', async () => {
-            const login = await request(app.getHttpServer())
+            const loginResponse = await request(app.getHttpServer())
                 .post('/api/auth/login')
                 .send({ email: 'user@example.com', password: 'password123' })
+                .expect(201)
+
+            const { token } = getBody<AuthResponseDto>(loginResponse)
 
             return request(app.getHttpServer())
                 .get('/api/auth/me')
-                .set('Authorization', `Bearer ${login.body.token}`)
+                .set('Authorization', `Bearer ${token}`)
                 .expect(200)
                 .expect(response => {
-                    expect(response.body.email).toBe('user@example.com')
-                    expect(response.body.role).toBe('user')
+                    const body = getBody<UserDto>(response)
+                    expect(body.email).toBe('user@example.com')
+                    expect(body.role).toBe('user')
                 })
         })
 
@@ -160,11 +191,12 @@ describe('BaseBlog API (e2e)', () => {
         })
 
         it('/api/articles/:id/like (POST) is idempotent', async () => {
-            const login = await request(app.getHttpServer())
+            const loginResponse = await request(app.getHttpServer())
                 .post('/api/auth/login')
                 .send({ email: 'user@example.com', password: 'password123' })
+                .expect(201)
 
-            const token = login.body.token
+            const { token } = getBody<AuthResponseDto>(loginResponse)
 
             const first = await request(app.getHttpServer())
                 .post('/api/articles/3/like')
@@ -176,8 +208,8 @@ describe('BaseBlog API (e2e)', () => {
                 .set('Authorization', `Bearer ${token}`)
                 .expect(201)
 
-            expect(first.body.likesCount).toBe(1)
-            expect(second.body.likesCount).toBe(1)
+            expect(getBody<ArticlePreviewDto>(first).likesCount).toBe(1)
+            expect(getBody<ArticlePreviewDto>(second).likesCount).toBe(1)
         })
     })
 })
