@@ -332,6 +332,7 @@ describe('BaseBlog API (e2e)', () => {
                 .expect(201)
 
             const likedBody = getBody<ArticleLikeResponseDto>(liked)
+
             expect(likedBody.likesCount).toBe(1)
             expect(likedBody.likedByMe).toBe(true)
 
@@ -350,9 +351,7 @@ describe('BaseBlog API (e2e)', () => {
                 .expect(200)
                 .expect(response => {
                     const body = getBody<ArticlePreviewDto[]>(response)
-                    expect(
-                        body.some(article => article.id === '3'),
-                    ).toBe(false)
+                    expect(body.some(article => article.id === '3')).toBe(false)
                 })
         })
     })

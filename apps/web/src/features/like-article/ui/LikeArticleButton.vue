@@ -17,9 +17,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const { mutate, isPending, isError, error } = useLikeArticleMutation()
 
-const label = computed(() =>
-    props.isLiked ? 'Убрать лайк' : 'Поставить лайк',
-)
+const label = computed(() => (props.isLiked ? 'Убрать лайк' : 'Поставить лайк'))
 
 function handleToggleLike() {
     if (!authStore.isAuthenticated) {
