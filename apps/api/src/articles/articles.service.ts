@@ -39,17 +39,27 @@ export class ArticlesService {
         })
 
         if (query.category) {
-            articles = articles.filter((article) => article.category === query.category)
+            articles = articles.filter(
+                article => article.category === query.category,
+            )
         }
 
         if (query.tag) {
-            articles = articles.filter((article) => article.tags.includes(query.tag!))
+            articles = articles.filter(article =>
+                article.tags.includes(query.tag!),
+            )
         }
 
         const total = articles.length
         const totalPages = Math.max(1, Math.ceil(total / limit))
         const offset = (page - 1) * limit
-        const items = articles.slice(offset, offset + limit).map((article) => this.toPreview(article))
+        const slice = articles.slice(offset, offset + limit)
+        const likesCounts = await this.getLikesCounts(
+            slice.map(article => article.id),
+        )
+        const items = slice.map(article =>
+            this.toPreview(article, likesCounts.get(article.id) ?? 0),
+        )
 
         return {
             items,
@@ -67,11 +77,15 @@ export class ArticlesService {
             throw new NotFoundException('Статья не найдена')
         }
 
-        return this.toArticle(article)
+        const likesCount = await this.getLikesCount(id)
+
+        return this.toArticle(article, likesCount)
     }
 
     async like(articleId: string, userId: string): Promise<ArticlePreview> {
-        const article = await this.articlesRepository.findOneBy({ id: articleId })
+        const article = await this.articlesRepository.findOneBy({
+            id: articleId,
+        })
 
         if (!article) {
             throw new NotFoundException('Статья не найдена')
@@ -84,11 +98,11 @@ export class ArticlesService {
 
         if (!existingLike) {
             await this.articleLikesRepository.save({ userId, articleId })
-            await this.articlesRepository.increment({ id: articleId }, 'likesCount', 1)
-            article.likesCount += 1
         }
 
-        return this.toPreview(article)
+        const likesCount = await this.getLikesCount(articleId)
+
+        return this.toPreview(article, likesCount)
     }
 
     async findLikedByUser(userId: string): Promise<ArticlePreview[]> {
@@ -100,16 +114,51 @@ export class ArticlesService {
             return []
         }
 
-        const articleIds = likes.map((like) => like.articleId)
+        const articleIds = likes.map(like => like.articleId)
         const articles = await this.articlesRepository.find({
             where: { id: In(articleIds) },
             order: { publishedAt: 'DESC' },
         })
+        const likesCounts = await this.getLikesCounts(articleIds)
 
-        return articles.map((article) => this.toPreview(article))
+        return articles.map(article =>
+            this.toPreview(article, likesCounts.get(article.id) ?? 0),
+        )
     }
 
-    private toArticle(article: ArticleEntity): Article {
+    private async getLikesCount(articleId: string): Promise<number> {
+        return this.articleLikesRepository.countBy({ articleId })
+    }
+
+    private async getLikesCounts(
+        articleIds: string[],
+    ): Promise<Map<string, number>> {
+        const counts = new Map<string, number>()
+
+        for (const articleId of articleIds) {
+            counts.set(articleId, 0)
+        }
+
+        if (articleIds.length === 0) {
+            return counts
+        }
+
+        const rows = await this.articleLikesRepository
+            .createQueryBuilder('like')
+            .select('like.articleId', 'articleId')
+            .addSelect('COUNT(*)', 'count')
+            .where('like.articleId IN (:...articleIds)', { articleIds })
+            .groupBy('like.articleId')
+            .getRawMany<{ articleId: string; count: string }>()
+
+        for (const row of rows) {
+            counts.set(row.articleId, Number(row.count))
+        }
+
+        return counts
+    }
+
+    private toArticle(article: ArticleEntity, likesCount: number): Article {
         return {
             id: article.id,
             title: article.title,
@@ -117,19 +166,22 @@ export class ArticlesService {
             content: article.content,
             category: article.category,
             tags: article.tags,
-            likesCount: article.likesCount,
+            likesCount,
             publishedAt: article.publishedAt,
         }
     }
 
-    private toPreview(article: ArticleEntity): ArticlePreview {
+    private toPreview(
+        article: ArticleEntity,
+        likesCount: number,
+    ): ArticlePreview {
         return {
             id: article.id,
             title: article.title,
             excerpt: article.excerpt,
             category: article.category,
             tags: article.tags,
-            likesCount: article.likesCount,
+            likesCount,
             publishedAt: article.publishedAt,
         }
     }

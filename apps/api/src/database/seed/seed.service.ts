@@ -39,7 +39,8 @@ export class SeedService {
         if (usersCount > 0 && !options.force) {
             return {
                 seeded: false,
-                message: 'База уже содержит данные. Используйте --force для перезаписи.',
+                message:
+                    'База уже содержит данные. Используйте --force для перезаписи.',
             }
         }
 
@@ -83,9 +84,6 @@ export class SeedService {
     }
 
     private async seedLikes(): Promise<void> {
-        for (const like of seedLikes) {
-            await this.articleLikesRepository.save(like)
-            await this.articlesRepository.increment({ id: like.articleId }, 'likesCount', 1)
-        }
+        await this.articleLikesRepository.save(seedLikes)
     }
 }

@@ -20,9 +20,6 @@ export class ArticleEntity {
     @Column({ type: 'simple-json' })
     tags!: string[]
 
-    @Column({ default: 0 })
-    likesCount!: number
-
     @Column()
     publishedAt!: string
 }

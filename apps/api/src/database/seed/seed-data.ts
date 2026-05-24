@@ -15,7 +15,6 @@ export interface SeedArticle {
     content: string
     category: string
     tags: string[]
-    likesCount: number
     publishedAt: string
 }
 
@@ -43,7 +42,6 @@ export const seedArticles: SeedArticle[] = [
             '<p>BaseBlog — минимальный блог с фронтендом на Vue и API на NestJS.</p><p>Это моковая статья для разработки интерфейса.</p>',
         category: 'Новости',
         tags: ['baseblog', 'mvp'],
-        likesCount: 0,
         publishedAt: '2026-05-20',
     },
     {
@@ -54,18 +52,17 @@ export const seedArticles: SeedArticle[] = [
             '<h2>Слои</h2><p>app, pages, widgets, features, entities, shared — от общего к частному.</p>',
         category: 'Разработка',
         tags: ['fsd', 'frontend'],
-        likesCount: 0,
         publishedAt: '2026-05-22',
     },
     {
         id: '3',
         title: 'Лайки и личный кабинет',
-        excerpt: 'Пользователь может лайкать статьи и смотреть избранное в профиле.',
+        excerpt:
+            'Пользователь может лайкать статьи и смотреть избранное в профиле.',
         content:
             '<p>После авторизации отправляйте POST на <code>/api/articles/:id/like</code> с Bearer-токеном.</p>',
         category: 'Функции',
         tags: ['likes', 'auth'],
-        likesCount: 7,
         publishedAt: '2026-05-24',
     },
 ]

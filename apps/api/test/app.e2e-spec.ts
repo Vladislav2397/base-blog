@@ -25,14 +25,17 @@ describe('BaseBlog API (e2e)', () => {
     })
 
     it('/api/health (GET)', () => {
-        return request(app.getHttpServer()).get('/api/health').expect(200).expect({ status: 'ok' })
+        return request(app.getHttpServer())
+            .get('/api/health')
+            .expect(200)
+            .expect({ status: 'ok' })
     })
 
     it('/api/articles (GET)', () => {
         return request(app.getHttpServer())
             .get('/api/articles')
             .expect(200)
-            .expect((response) => {
+            .expect(response => {
                 expect(response.body.items).toHaveLength(3)
                 expect(response.body.total).toBe(3)
             })
@@ -42,7 +45,7 @@ describe('BaseBlog API (e2e)', () => {
         return request(app.getHttpServer())
             .get('/api/articles/1')
             .expect(200)
-            .expect((response) => {
+            .expect(response => {
                 expect(response.body.title).toContain('BaseBlog')
                 expect(response.body.content).toBeDefined()
             })
@@ -67,7 +70,7 @@ describe('BaseBlog API (e2e)', () => {
                 name: 'Новый пользователь',
             })
             .expect(201)
-            .expect((response) => {
+            .expect(response => {
                 expect(response.body.user.role).toBe('user')
             })
     })
@@ -81,8 +84,8 @@ describe('BaseBlog API (e2e)', () => {
             .post('/api/articles/3/like')
             .set('Authorization', `Bearer ${login.body.token}`)
             .expect(201)
-            .expect((response) => {
-                expect(response.body.likesCount).toBeGreaterThanOrEqual(7)
+            .expect(response => {
+                expect(response.body.likesCount).toBe(1)
             })
     })
 
@@ -95,7 +98,7 @@ describe('BaseBlog API (e2e)', () => {
             .get('/api/articles/liked')
             .set('Authorization', `Bearer ${login.body.token}`)
             .expect(200)
-            .expect((response) => {
+            .expect(response => {
                 expect(Array.isArray(response.body)).toBe(true)
                 expect(response.body.length).toBeGreaterThan(0)
             })
