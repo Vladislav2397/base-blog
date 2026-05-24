@@ -103,4 +103,81 @@ describe('BaseBlog API (e2e)', () => {
                 expect(response.body.length).toBeGreaterThan(0)
             })
     })
+
+    describe('negative scenarios', () => {
+        it('/api/auth/login (POST) rejects invalid password', () => {
+            return request(app.getHttpServer())
+                .post('/api/auth/login')
+                .send({ email: 'user@example.com', password: 'wrong-password' })
+                .expect(401)
+        })
+
+        it('/api/articles/:id/like (POST) requires auth', () => {
+            return request(app.getHttpServer())
+                .post('/api/articles/1/like')
+                .expect(401)
+        })
+
+        it('/api/articles/liked (GET) requires auth', () => {
+            return request(app.getHttpServer()).get('/api/articles/liked').expect(401)
+        })
+
+        it('/api/articles/:id (GET) returns 404 for missing article', () => {
+            return request(app.getHttpServer()).get('/api/articles/missing').expect(404)
+        })
+
+        it('/api/auth/register (POST) rejects duplicate email', () => {
+            return request(app.getHttpServer())
+                .post('/api/auth/register')
+                .send({
+                    email: 'user@example.com',
+                    password: 'secret12',
+                    name: 'Duplicate',
+                })
+                .expect(409)
+        })
+
+        it('/api/auth/me (GET) returns profile for valid token', async () => {
+            const login = await request(app.getHttpServer())
+                .post('/api/auth/login')
+                .send({ email: 'user@example.com', password: 'password123' })
+
+            return request(app.getHttpServer())
+                .get('/api/auth/me')
+                .set('Authorization', `Bearer ${login.body.token}`)
+                .expect(200)
+                .expect(response => {
+                    expect(response.body.email).toBe('user@example.com')
+                    expect(response.body.role).toBe('user')
+                })
+        })
+
+        it('/api/auth/me (GET) rejects invalid token', () => {
+            return request(app.getHttpServer())
+                .get('/api/auth/me')
+                .set('Authorization', 'Bearer invalid-token')
+                .expect(401)
+        })
+
+        it('/api/articles/:id/like (POST) is idempotent', async () => {
+            const login = await request(app.getHttpServer())
+                .post('/api/auth/login')
+                .send({ email: 'user@example.com', password: 'password123' })
+
+            const token = login.body.token
+
+            const first = await request(app.getHttpServer())
+                .post('/api/articles/3/like')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(201)
+
+            const second = await request(app.getHttpServer())
+                .post('/api/articles/3/like')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(201)
+
+            expect(first.body.likesCount).toBe(1)
+            expect(second.body.likesCount).toBe(1)
+        })
+    })
 })
