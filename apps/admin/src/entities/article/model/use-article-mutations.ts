@@ -33,13 +33,8 @@ export function useUpdateArticleMutation() {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: ({
-            id,
-            data,
-        }: {
-            id: string
-            data: UpdateArticleDto
-        }) => updateAdminArticle(token.value!, id, data),
+        mutationFn: ({ id, data }: { id: string; data: UpdateArticleDto }) =>
+            updateAdminArticle(token.value!, id, data),
         onSuccess: (_, { id }) => {
             void queryClient.invalidateQueries({
                 queryKey: adminArticleQueryKeys.lists(),

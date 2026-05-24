@@ -205,7 +205,11 @@ describe('ArticlesService', () => {
 
     describe('findAllForAdmin', () => {
         it('returns all articles without pagination', async () => {
-            articlesRepository.find.mockResolvedValue([article1, article2, article3])
+            articlesRepository.find.mockResolvedValue([
+                article1,
+                article2,
+                article3,
+            ])
             articleLikesRepository.createQueryBuilder.mockReturnValue(
                 createQueryBuilderMock([
                     { articleId: '1', count: '1' },

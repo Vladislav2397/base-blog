@@ -32,8 +32,7 @@ router.beforeEach(to => {
 })
 
 router.afterEach(to => {
-    const title =
-        typeof to.meta.title === 'string' ? to.meta.title : 'Admin'
+    const title = typeof to.meta.title === 'string' ? to.meta.title : 'Admin'
     document.title = `${title} | BaseBlog Admin`
 })
 

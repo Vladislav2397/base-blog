@@ -8,7 +8,11 @@ import {
     useUpdateArticleMutation,
 } from '@/entities/article'
 import type { CreateArticleDto } from '@/shared/types'
-import { AppButton, AppInput, AppTextarea } from '@/shared/ui'
+import { AppButton, AppInput, RichEditor } from '@/shared/ui'
+
+function isHtmlContentEmpty(html: string): boolean {
+    return html.replace(/<[^>]+>/g, '').trim().length === 0
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -80,7 +84,7 @@ function validate(): boolean {
         return false
     }
 
-    if (!form.content.trim()) {
+    if (isHtmlContentEmpty(form.content)) {
         formError.value = 'Укажите содержимое'
         return false
     }
@@ -152,11 +156,10 @@ function handleCancel() {
                 v-model="form.excerpt"
                 label="Краткое описание"
                 name="excerpt" />
-            <AppTextarea
+            <RichEditor
                 v-model="form.content"
-                label="Содержимое (HTML)"
-                name="content"
-                :rows="10" />
+                label="Содержимое статьи"
+                placeholder="Введите текст статьи..." />
             <AppInput
                 v-model="form.category"
                 label="Категория"
@@ -210,7 +213,7 @@ function handleCancel() {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    max-width: 40rem;
+    max-width: 52rem;
     padding: 1.5rem;
     background: #fff;
     border-radius: 0.5rem;

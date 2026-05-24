@@ -86,7 +86,9 @@ function goToEdit(id: string) {
                             <AppButton
                                 variant="danger"
                                 :loading="deleteMutation.isPending.value"
-                                @click="handleDelete(article.id, article.title)">
+                                @click="
+                                    handleDelete(article.id, article.title)
+                                ">
                                 Удалить
                             </AppButton>
                         </td>

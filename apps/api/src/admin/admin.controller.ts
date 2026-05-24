@@ -30,10 +30,7 @@ export class AdminController {
     }
 
     @Patch('articles/:id')
-    updateArticle(
-        @Param('id') id: string,
-        @Body() body: UpdateArticleDto,
-    ) {
+    updateArticle(@Param('id') id: string, @Body() body: UpdateArticleDto) {
         return this.adminService.updateArticle(id, body)
     }
 
