@@ -1,0 +1,33 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+import { HomePage } from '@/pages/home'
+import { ArticlePage } from '@/pages/article'
+import { LoginPage } from '@/pages/login'
+import { ProfilePage } from '@/pages/profile'
+
+export const routes: RouteRecordRaw[] = [
+    {
+        path: '/',
+        name: 'home',
+        component: HomePage,
+        meta: { title: 'Статьи' },
+    },
+    {
+        path: '/articles/:id',
+        name: 'article',
+        component: ArticlePage,
+        meta: { title: 'Статья' },
+    },
+    {
+        path: '/login',
+        name: 'login',
+        component: LoginPage,
+        meta: { title: 'Вход' },
+    },
+    {
+        path: '/profile',
+        name: 'profile',
+        component: ProfilePage,
+        meta: { title: 'Лайкнутые статьи' },
+    },
+]
