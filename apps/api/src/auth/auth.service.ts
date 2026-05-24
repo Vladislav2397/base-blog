@@ -10,7 +10,7 @@ import { Repository } from 'typeorm'
 
 import { AuthTokenEntity } from '../database/entities/auth-token.entity'
 import { UserEntity } from '../database/entities/user.entity'
-import type { UserPublic } from '../common/types'
+import type { AuthResponseDto, UserDto } from '@base-blog/contracts'
 import { hashPassword, verifyPassword } from '../common/utils/password'
 import { toPublicUser } from '../common/utils/user.mapper'
 
@@ -27,7 +27,7 @@ export class AuthService {
         email: string,
         password: string,
         name?: string,
-    ): Promise<{ token: string; user: UserPublic }> {
+    ): Promise<AuthResponseDto> {
         const normalizedEmail = email.trim().toLowerCase()
 
         if (!normalizedEmail || !password) {
@@ -55,7 +55,7 @@ export class AuthService {
         return this.issueToken(user)
     }
 
-    async login(email: string, password: string): Promise<{ token: string; user: UserPublic }> {
+    async login(email: string, password: string): Promise<AuthResponseDto> {
         const normalizedEmail = email.trim().toLowerCase()
         const user = await this.usersRepository.findOneBy({ email: normalizedEmail })
 
@@ -66,7 +66,7 @@ export class AuthService {
         return this.issueToken(user)
     }
 
-    async getUserByToken(token: string): Promise<UserPublic | null> {
+    async getUserByToken(token: string): Promise<UserDto | null> {
         const authToken = await this.authTokensRepository.findOneBy({ token })
 
         if (!authToken) {
@@ -78,7 +78,7 @@ export class AuthService {
         return user ? toPublicUser(user) : null
     }
 
-    async getProfile(token: string): Promise<UserPublic> {
+    async getProfile(token: string): Promise<UserDto> {
         const user = await this.getUserByToken(token)
 
         if (!user) {
@@ -88,7 +88,7 @@ export class AuthService {
         return user
     }
 
-    private async issueToken(user: UserEntity): Promise<{ token: string; user: UserPublic }> {
+    private async issueToken(user: UserEntity): Promise<AuthResponseDto> {
         const token = `mock-token-${user.id}-${randomUUID()}`
 
         await this.authTokensRepository.save({

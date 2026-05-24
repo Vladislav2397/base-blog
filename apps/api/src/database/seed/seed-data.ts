@@ -1,10 +1,10 @@
-import type { UserRole } from '../../common/types'
+import type { UserRoleDto } from '@base-blog/contracts'
 
 export interface SeedUser {
     id: string
     email: string
     name: string
-    role: UserRole
+    role: UserRoleDto
     password: string
 }
 

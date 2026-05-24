@@ -2,24 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { In, Repository } from 'typeorm'
 
-import type { Article, ArticlePreview } from '../common/types'
+import type {
+    ArticleDto,
+    ArticlePreviewDto,
+    ArticlesListParamsDto,
+    ArticlesListResponseDto,
+} from '@base-blog/contracts'
 import { ArticleEntity } from '../database/entities/article.entity'
 import { ArticleLikeEntity } from '../database/entities/article-like.entity'
-
-export interface ArticlesListQuery {
-    page?: number
-    limit?: number
-    category?: string
-    tag?: string
-}
-
-export interface ArticlesListResponse {
-    items: ArticlePreview[]
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-}
 
 @Injectable()
 export class ArticlesService {
@@ -30,7 +20,7 @@ export class ArticlesService {
         private readonly articleLikesRepository: Repository<ArticleLikeEntity>,
     ) {}
 
-    async findAll(query: ArticlesListQuery): Promise<ArticlesListResponse> {
+    async findAll(query: ArticlesListParamsDto): Promise<ArticlesListResponseDto> {
         const page = Math.max(1, query.page ?? 1)
         const limit = Math.min(50, Math.max(1, query.limit ?? 10))
 
@@ -70,7 +60,7 @@ export class ArticlesService {
         }
     }
 
-    async findOne(id: string): Promise<Article> {
+    async findOne(id: string): Promise<ArticleDto> {
         const article = await this.articlesRepository.findOneBy({ id })
 
         if (!article) {
@@ -82,7 +72,7 @@ export class ArticlesService {
         return this.toArticle(article, likesCount)
     }
 
-    async like(articleId: string, userId: string): Promise<ArticlePreview> {
+    async like(articleId: string, userId: string): Promise<ArticlePreviewDto> {
         const article = await this.articlesRepository.findOneBy({
             id: articleId,
         })
@@ -105,7 +95,7 @@ export class ArticlesService {
         return this.toPreview(article, likesCount)
     }
 
-    async findLikedByUser(userId: string): Promise<ArticlePreview[]> {
+    async findLikedByUser(userId: string): Promise<ArticlePreviewDto[]> {
         const likes = await this.articleLikesRepository.find({
             where: { userId },
         })
@@ -158,7 +148,7 @@ export class ArticlesService {
         return counts
     }
 
-    private toArticle(article: ArticleEntity, likesCount: number): Article {
+    private toArticle(article: ArticleEntity, likesCount: number): ArticleDto {
         return {
             id: article.id,
             title: article.title,
@@ -174,7 +164,7 @@ export class ArticlesService {
     private toPreview(
         article: ArticleEntity,
         likesCount: number,
-    ): ArticlePreview {
+    ): ArticlePreviewDto {
         return {
             id: article.id,
             title: article.title,

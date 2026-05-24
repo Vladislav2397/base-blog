@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import type { Article } from '@/shared/types'
+import type { ArticleDto } from '@/shared/types'
 
 import { articleQueryKeys, likeArticle } from '@/entities/article'
 import { useAuthStore } from '@/features/auth'
@@ -17,7 +17,7 @@ export function useLikeArticleMutation() {
             return likeArticle(articleId, authStore.token)
         },
         onSuccess: (updatedArticle, articleId) => {
-            queryClient.setQueryData<Article>(
+            queryClient.setQueryData<ArticleDto>(
                 articleQueryKeys.detail(articleId),
                 (current) =>
                     current

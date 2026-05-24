@@ -1,14 +1,14 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
-import type { User } from '@/shared/types'
+import type { UserDto } from '@/shared/types'
 
 import { login as loginRequest } from '../api/login'
 
 const TOKEN_STORAGE_KEY = 'baseblog_token'
 const USER_STORAGE_KEY = 'baseblog_user'
 
-function readStoredUser(): User | null {
+function readStoredUser(): UserDto | null {
     const raw = localStorage.getItem(USER_STORAGE_KEY)
 
     if (!raw) {
@@ -16,14 +16,14 @@ function readStoredUser(): User | null {
     }
 
     try {
-        return JSON.parse(raw) as User
+        return JSON.parse(raw) as UserDto
     } catch {
         return null
     }
 }
 
 export const useAuthStore = defineStore('auth', () => {
-    const user = ref<User | null>(readStoredUser())
+    const user = ref<UserDto | null>(readStoredUser())
     const token = ref<string | null>(localStorage.getItem(TOKEN_STORAGE_KEY))
     const isLoading = ref(false)
     const error = ref<string | null>(null)

@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm'
 
-import type { UserRole } from '../../common/types'
+import type { UserRoleDto } from '@base-blog/contracts'
 
 @Entity('users')
 export class UserEntity {
@@ -14,7 +14,7 @@ export class UserEntity {
     name!: string
 
     @Column({ type: 'text', default: 'user' })
-    role!: UserRole
+    role!: UserRoleDto
 
     @Column()
     passwordHash!: string

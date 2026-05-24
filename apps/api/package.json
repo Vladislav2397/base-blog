@@ -24,6 +24,7 @@
         "db:reset": "node -e \"require('node:fs').rmSync('data/baseblog.sqlite',{force:true})\" && npm run db:seed:force"
     },
     "dependencies": {
+        "@base-blog/contracts": "*",
         "@nestjs/common": "^11.0.1",
         "@nestjs/core": "^11.0.1",
         "@nestjs/platform-express": "^11.0.1",

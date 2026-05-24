@@ -1,0 +1,28 @@
+export interface ArticlePreviewDto {
+    id: string
+    title: string
+    excerpt: string
+    category: string
+    tags: string[]
+    likesCount: number
+    publishedAt: string
+}
+
+export interface ArticleDto extends ArticlePreviewDto {
+    content: string
+}
+
+export interface ArticlesListParamsDto {
+    page?: number
+    limit?: number
+    category?: string
+    tag?: string
+}
+
+export interface ArticlesListResponseDto {
+    items: ArticlePreviewDto[]
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+}

@@ -1,2 +1,11 @@
-export type { Article, ArticlePreview } from './article'
-export type { User } from './user'
+export type {
+    ArticleDto,
+    ArticlePreviewDto,
+    ArticlesListParamsDto,
+    ArticlesListResponseDto,
+    AuthResponseDto,
+    LoginCredentialsDto,
+    RegisterCredentialsDto,
+    UserDto,
+    UserRoleDto,
+} from '@base-blog/contracts'

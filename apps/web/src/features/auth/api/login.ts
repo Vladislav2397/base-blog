@@ -1,9 +1,9 @@
 import { apiFetch } from '@/shared/api'
 
-import type { LoginCredentials, LoginResponse } from '../model/types'
+import type { AuthResponseDto, LoginCredentialsDto } from '../model/types'
 
-export function login(credentials: LoginCredentials) {
-    return apiFetch<LoginResponse>('/auth/login', {
+export function login(credentials: LoginCredentialsDto) {
+    return apiFetch<AuthResponseDto>('/auth/login', {
         method: 'POST',
         body: JSON.stringify(credentials),
     })

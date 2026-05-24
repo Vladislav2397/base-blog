@@ -4,7 +4,9 @@ import { ApiError } from './errors'
 
 export { ApiError } from './errors'
 
-export function createAuthHeaders(token: string | null | undefined): HeadersInit {
+export function createAuthHeaders(
+    token: string | null | undefined,
+): HeadersInit {
     if (!token) {
         return {}
     }
@@ -14,7 +16,10 @@ export function createAuthHeaders(token: string | null | undefined): HeadersInit
     }
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiFetch<T>(
+    path: string,
+    init?: RequestInit,
+): Promise<T> {
     const response = await fetch(`${API_BASE_URL}${path}`, {
         ...init,
         headers: {

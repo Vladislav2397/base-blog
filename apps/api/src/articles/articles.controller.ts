@@ -11,7 +11,7 @@ import type { Request } from 'express'
 
 import { AuthGuard } from '../common/guards/auth.guard'
 import { ArticlesService } from './articles.service'
-import type { ArticlesListQuery } from './articles.service'
+import type { ArticlesListParamsDto } from '@base-blog/contracts'
 
 @Controller('articles')
 export class ArticlesController {
@@ -24,7 +24,7 @@ export class ArticlesController {
         @Query('category') category?: string,
         @Query('tag') tag?: string,
     ) {
-        const query: ArticlesListQuery = {
+        const query: ArticlesListParamsDto = {
             page: page ? Number(page) : undefined,
             limit: limit ? Number(limit) : undefined,
             category: category || undefined,

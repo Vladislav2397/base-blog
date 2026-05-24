@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { ArticlePreview } from '@/shared/types'
+import type { ArticlePreviewDto } from '@/shared/types'
 import { AppLink } from '@/shared/ui'
 
 defineProps<{
-    article: ArticlePreview
+    article: ArticlePreviewDto
 }>()
 </script>
 

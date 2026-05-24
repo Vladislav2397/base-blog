@@ -1,1 +1,1 @@
-export type { User } from '@/shared/types'
+export type { UserDto } from '@/shared/types'

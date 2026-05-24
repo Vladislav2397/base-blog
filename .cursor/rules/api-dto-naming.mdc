@@ -1,0 +1,46 @@
+---
+description: Именование API-контрактов с суффиксом Dto в @base-blog/contracts
+alwaysApply: true
+---
+
+# API DTO naming
+
+Типы, которые описывают **данные на границе API** (запросы/ответы между клиентом и `apps/api`), объявляй в `packages/contracts` и именуй с суффиксом **`Dto`**.
+
+## Когда нужен суффикс `Dto`
+
+- Тело запроса или ответа REST-эндпоинта
+- Query-параметры списков (`ArticlesListParamsDto`)
+- Обёртки ответов (`ArticlesListResponseDto`, `AuthResponseDto`)
+- Публичные сущности в JSON (`UserDto`, `ArticleDto`, `ArticlePreviewDto`)
+- Вложенные enum-like типы в контракте (`UserRoleDto`)
+
+## Когда суффикс `Dto` не нужен
+
+- TypeORM-сущности (`UserEntity`, `ArticleEntity`) — внутренний слой БД
+- Внутренние типы сервисов, не уходящие в HTTP
+- NestJS runtime-классы в `*.dto.ts` с декораторами (`LoginDto`, `RegisterDto`) — отдельная зона; shared-контракт для тех же полей: `LoginCredentialsDto`, `RegisterCredentialsDto`
+
+## Правила
+
+1. **Один контракт** — только `@base-blog/contracts`, не дублировать типы в `apps/web` / `apps/api`.
+2. **Импорт** — `import type { ArticleDto } from '@base-blog/contracts'` (в web допустим реэкспорт через `@/shared/types`).
+3. **Новый эндпоинт** — сначала добавь/обнови тип в `packages/contracts`, затем используй в API и на фронте.
+4. **Без старых имён** — не вводи `User`, `Article`, `AuthResponse` без `Dto` для API-контрактов.
+
+## Примеры
+
+```typescript
+// ✅ packages/contracts
+export interface ArticlePreviewDto { id: string; title: string; likesCount: number }
+export interface ArticlesListResponseDto { items: ArticlePreviewDto[]; total: number }
+
+// ✅ apps/api — возвращаемый тип сервиса
+async findOne(id: string): Promise<ArticleDto>
+
+// ✅ apps/web — fetch
+return apiFetch<ArticlesListResponseDto>('/articles')
+
+// ❌ не для HTTP-контракта
+export interface Article { id: string }
+```

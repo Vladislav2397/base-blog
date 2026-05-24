@@ -1,9 +1,9 @@
-import type { UserPublic } from './index'
+import type { UserDto } from '@base-blog/contracts'
 
 declare global {
     namespace Express {
         interface Request {
-            user?: UserPublic
+            user?: UserDto
         }
     }
 }

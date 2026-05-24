@@ -1,9 +1,12 @@
 import { apiFetch, createAuthHeaders } from '@/shared/api'
-import type { Article, ArticlePreview } from '@/shared/types'
+import type { ArticleDto, ArticlePreviewDto } from '@/shared/types'
 
-import type { ArticlesListParams, ArticlesListResponse } from './articles.types'
+import type {
+    ArticlesListParamsDto,
+    ArticlesListResponseDto,
+} from './articles.types'
 
-function buildArticlesQuery(params?: ArticlesListParams): string {
+function buildArticlesQuery(params?: ArticlesListParamsDto): string {
     const search = new URLSearchParams()
 
     if (params?.page) {
@@ -27,22 +30,24 @@ function buildArticlesQuery(params?: ArticlesListParams): string {
     return query ? `?${query}` : ''
 }
 
-export function fetchArticles(params?: ArticlesListParams) {
-    return apiFetch<ArticlesListResponse>(`/articles${buildArticlesQuery(params)}`)
+export function fetchArticles(params?: ArticlesListParamsDto) {
+    return apiFetch<ArticlesListResponseDto>(
+        `/articles${buildArticlesQuery(params)}`,
+    )
 }
 
 export function fetchArticle(id: string) {
-    return apiFetch<Article>(`/articles/${id}`)
+    return apiFetch<ArticleDto>(`/articles/${id}`)
 }
 
 export function fetchLikedArticles(token: string) {
-    return apiFetch<ArticlePreview[]>('/articles/liked', {
+    return apiFetch<ArticlePreviewDto[]>('/articles/liked', {
         headers: createAuthHeaders(token),
     })
 }
 
 export function likeArticle(articleId: string, token: string) {
-    return apiFetch<ArticlePreview>(`/articles/${articleId}/like`, {
+    return apiFetch<ArticlePreviewDto>(`/articles/${articleId}/like`, {
         method: 'POST',
         headers: createAuthHeaders(token),
     })

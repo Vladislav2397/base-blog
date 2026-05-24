@@ -1,11 +1,1 @@
-import type { User } from '@/shared/types'
-
-export interface LoginCredentials {
-    email: string
-    password: string
-}
-
-export interface LoginResponse {
-    token: string
-    user: User
-}
+export type { AuthResponseDto, LoginCredentialsDto } from '@base-blog/contracts'

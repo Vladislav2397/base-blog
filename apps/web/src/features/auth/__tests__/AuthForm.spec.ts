@@ -44,10 +44,15 @@ describe('AuthForm', () => {
         const authStore = useAuthStore()
 
         authStore.login = vi
-            .fn<(email: string, password: string) => Promise<{ token: string; user: { id: string; email: string; name: string } }>>()
+            .fn()
             .mockResolvedValue({
                 token: 'token',
-                user: { id: '1', email: 'user@example.com', name: 'User' },
+                user: {
+                    id: '1',
+                    email: 'user@example.com',
+                    name: 'User',
+                    role: 'user',
+                },
             })
 
         await wrapper.find('input[name="email"]').setValue('user@example.com')

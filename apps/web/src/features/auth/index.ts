@@ -1,5 +1,5 @@
 export { login } from './api/login'
 export { useAuthStore } from './model/auth-store'
 export { validateLoginForm } from './model/validate-login'
-export type { LoginCredentials, LoginResponse } from './model/types'
+export type { AuthResponseDto, LoginCredentialsDto } from './model/types'
 export { default as AuthForm } from './ui/AuthForm.vue'

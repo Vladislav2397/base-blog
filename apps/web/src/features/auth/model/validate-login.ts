@@ -1,10 +1,10 @@
-import type { LoginCredentials } from './types'
+import type { LoginCredentialsDto } from './types'
 
-export type LoginFieldErrors = Partial<Record<keyof LoginCredentials, string>>
+export type LoginFieldErrors = Partial<Record<keyof LoginCredentialsDto, string>>
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function validateLoginForm(credentials: LoginCredentials): LoginFieldErrors {
+export function validateLoginForm(credentials: LoginCredentialsDto): LoginFieldErrors {
     const errors: LoginFieldErrors = {}
 
     if (!credentials.email.trim()) {
