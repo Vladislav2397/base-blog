@@ -8,6 +8,7 @@ import type {
     ArticleLikeResponseDto,
     ArticlePreviewDto,
     ArticlesListResponseDto,
+    ArticleTagsListResponseDto,
     AuthResponseDto,
     UserDto,
 } from '@base-blog/contracts'
@@ -138,6 +139,25 @@ describe('BaseBlog API (e2e)', () => {
 
             return getBody<AuthResponseDto>(response).token
         }
+
+        it('/api/admin/tags (GET) returns existing tags', async () => {
+            const token = await loginAsAdmin()
+
+            return request(app.getHttpServer())
+                .get('/api/admin/tags')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<ArticleTagsListResponseDto>(response)
+                    expect(body.items.length).toBeGreaterThan(0)
+                    expect(body.items).toContain('fsd')
+                    expect(body.items).toEqual(
+                        [...body.items].sort((a, b) =>
+                            a.localeCompare(b, 'ru'),
+                        ),
+                    )
+                })
+        })
 
         it('/api/admin/articles (GET) returns all articles for admin', async () => {
             const token = await loginAsAdmin()

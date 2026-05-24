@@ -7,6 +7,7 @@ import {
     useCreateArticleMutation,
     useUpdateArticleMutation,
 } from '@/entities/article'
+import { TagPicker, useAdminTagsQuery } from '@/entities/tag'
 import type { CreateArticleDto } from '@/shared/types'
 import { AppButton, AppInput, RichEditor } from '@/shared/ui'
 
@@ -26,13 +27,18 @@ const { data: article, isPending: isLoadingArticle } =
     useArticleQuery(articleId)
 const createMutation = useCreateArticleMutation()
 const updateMutation = useUpdateArticleMutation()
+const {
+    data: tagsData,
+    isPending: isTagsLoading,
+    isError: isTagsError,
+} = useAdminTagsQuery()
 
 const form = reactive({
     title: '',
     excerpt: '',
     content: '',
     category: '',
-    tags: '',
+    tags: [] as string[],
     publishedAt: new Date().toISOString().slice(0, 10),
 })
 
@@ -49,7 +55,7 @@ watch(
         form.excerpt = value.excerpt
         form.content = value.content
         form.category = value.category
-        form.tags = value.tags.join(', ')
+        form.tags = [...value.tags]
         form.publishedAt = value.publishedAt
     },
     { immediate: true },
@@ -65,10 +71,7 @@ function buildPayload(): CreateArticleDto {
         excerpt: form.excerpt.trim(),
         content: form.content.trim(),
         category: form.category.trim(),
-        tags: form.tags
-            .split(',')
-            .map(tag => tag.trim())
-            .filter(Boolean),
+        tags: form.tags.map(tag => tag.trim()).filter(Boolean),
         publishedAt: form.publishedAt.trim(),
     }
 }
@@ -164,11 +167,16 @@ function handleCancel() {
                 v-model="form.category"
                 label="Категория"
                 name="category" />
-            <AppInput
+            <TagPicker
                 v-model="form.tags"
-                label="Теги (через запятую)"
-                name="tags"
-                placeholder="vue, nestjs" />
+                :available-tags="tagsData?.items ?? []"
+                :loading="isTagsLoading"
+                :disabled="isSaving" />
+            <p
+                v-if="isTagsError"
+                class="form-error">
+                Не удалось загрузить список тегов
+            </p>
             <AppInput
                 v-model="form.publishedAt"
                 label="Дата публикации"

@@ -40,6 +40,11 @@ export class AdminController {
         return this.adminService.deleteArticle(id)
     }
 
+    @Get('tags')
+    findAllTags() {
+        return this.adminService.findAllTags()
+    }
+
     @Get('users')
     findAllUsers() {
         return this.adminService.findAllUsersWithLikedArticles()

@@ -13,6 +13,7 @@ export type {
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
+    ArticleTagsListResponseDto,
     CreateArticleDto,
     UpdateArticleDto,
 } from './article'

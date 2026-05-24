@@ -210,6 +210,35 @@ describe('ArticlesService', () => {
         })
     })
 
+    describe('findAllTags', () => {
+        it('returns unique sorted tags from all articles', async () => {
+            articlesRepository.find.mockResolvedValue([
+                { tags: ['fsd', 'frontend'] },
+                { tags: ['baseblog', 'mvp'] },
+                { tags: ['fsd', 'likes', 'auth'] },
+            ])
+
+            const result = await service.findAllTags()
+
+            expect(result.items).toEqual([
+                'auth',
+                'baseblog',
+                'frontend',
+                'fsd',
+                'likes',
+                'mvp',
+            ])
+        })
+
+        it('returns empty list when there are no articles', async () => {
+            articlesRepository.find.mockResolvedValue([])
+
+            const result = await service.findAllTags()
+
+            expect(result.items).toEqual([])
+        })
+    })
+
     describe('findAllForAdmin', () => {
         it('returns all articles without pagination', async () => {
             articlesRepository.find.mockResolvedValue([

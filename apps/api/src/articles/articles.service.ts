@@ -9,6 +9,7 @@ import type {
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
+    ArticleTagsListResponseDto,
     CreateArticleDto,
     UpdateArticleDto,
 } from '@base-blog/contracts'
@@ -130,6 +131,29 @@ export class ArticlesService {
             page: 1,
             limit: articles.length,
             totalPages: 1,
+        }
+    }
+
+    async findAllTags(): Promise<ArticleTagsListResponseDto> {
+        const articles = await this.articlesRepository.find({
+            select: { tags: true },
+        })
+        const tagSet = new Set<string>()
+
+        for (const article of articles) {
+            for (const tag of article.tags) {
+                const normalized = tag.trim()
+
+                if (normalized) {
+                    tagSet.add(normalized)
+                }
+            }
+        }
+
+        return {
+            items: Array.from(tagSet).sort((a, b) =>
+                a.localeCompare(b, 'ru'),
+            ),
         }
     }
 

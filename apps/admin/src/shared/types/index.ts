@@ -4,6 +4,7 @@ export type {
     ArticleDto,
     ArticlePreviewDto,
     ArticlesListResponseDto,
+    ArticleTagsListResponseDto,
     AuthResponseDto,
     CreateArticleDto,
     LoginCredentialsDto,
