@@ -21,7 +21,16 @@ export interface ArticlesListParamsDto {
     page?: number
     limit?: number
     category?: string
+    /** Один тег (публичный список) */
     tag?: string
+    /** Несколько тегов — статья подходит, если содержит хотя бы один */
+    tags?: string[]
+    /** Подстрока в заголовке или id */
+    search?: string
+}
+
+export interface ArticleCategoriesListResponseDto {
+    items: string[]
 }
 
 export interface ArticlesListResponseDto {

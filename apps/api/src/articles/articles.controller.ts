@@ -10,8 +10,8 @@ import {
 import type { Request } from 'express'
 
 import { AuthGuard } from '../common/guards/auth.guard'
+import { parseArticlesListQuery } from '../common/utils/articles-list-query'
 import { ArticlesService } from './articles.service'
-import type { ArticlesListParamsDto } from '@base-blog/contracts'
 
 @Controller('articles')
 export class ArticlesController {
@@ -23,15 +23,19 @@ export class ArticlesController {
         @Query('limit') limit?: string,
         @Query('category') category?: string,
         @Query('tag') tag?: string,
+        @Query('tags') tags?: string | string[],
+        @Query('search') search?: string,
     ) {
-        const query: ArticlesListParamsDto = {
-            page: page ? Number(page) : undefined,
-            limit: limit ? Number(limit) : undefined,
-            category: category || undefined,
-            tag: tag || undefined,
-        }
-
-        return this.articlesService.findAll(query)
+        return this.articlesService.findAll(
+            parseArticlesListQuery({
+                page,
+                limit,
+                category,
+                tag,
+                tags,
+                search,
+            }),
+        )
     }
 
     @Get('liked')

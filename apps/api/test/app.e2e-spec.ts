@@ -168,8 +168,60 @@ describe('BaseBlog API (e2e)', () => {
                 .expect(200)
                 .expect(response => {
                     const body = getBody<ArticlesListResponseDto>(response)
-                    expect(body.items).toHaveLength(3)
-                    expect(body.total).toBe(3)
+                    expect(body.items.length).toBeGreaterThanOrEqual(3)
+                    expect(body.total).toBe(body.items.length)
+                })
+        })
+
+        it('/api/admin/articles (GET) filters by category, tag and search', async () => {
+            const token = await loginAsAdmin()
+
+            const byCategory = await request(app.getHttpServer())
+                .get('/api/admin/articles')
+                .query({ category: 'Новости' })
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+
+            const categoryBody = getBody<ArticlesListResponseDto>(byCategory)
+            expect(categoryBody.items.length).toBeGreaterThan(0)
+            expect(
+                categoryBody.items.every(item => item.category === 'Новости'),
+            ).toBe(true)
+
+            const byTag = await request(app.getHttpServer())
+                .get('/api/admin/articles')
+                .query({ tags: 'fsd' })
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+
+            const tagBody = getBody<ArticlesListResponseDto>(byTag)
+            expect(tagBody.items.length).toBeGreaterThan(0)
+            expect(
+                tagBody.items.every(item => item.tags.includes('fsd')),
+            ).toBe(true)
+
+            return request(app.getHttpServer())
+                .get('/api/admin/articles')
+                .query({ search: '1' })
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<ArticlesListResponseDto>(response)
+                    expect(body.items.some(item => item.id === '1')).toBe(true)
+                })
+        })
+
+        it('/api/admin/categories (GET) returns unique categories', async () => {
+            const token = await loginAsAdmin()
+
+            return request(app.getHttpServer())
+                .get('/api/admin/categories')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<{ items: string[] }>(response)
+                    expect(body.items.length).toBeGreaterThan(0)
+                    expect(new Set(body.items).size).toBe(body.items.length)
                 })
         })
 

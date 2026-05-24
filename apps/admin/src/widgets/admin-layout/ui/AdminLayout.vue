@@ -111,7 +111,9 @@ function handleLogout() {
 
 .content {
     flex: 1;
+    min-width: 0;
     padding: 2rem 0;
     background: #f3f4f6;
+    overflow-x: auto;
 }
 </style>

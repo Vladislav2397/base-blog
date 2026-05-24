@@ -149,6 +149,29 @@ describe('ArticlesService', () => {
             expect(result.items).toHaveLength(1)
             expect(result.items[0]?.id).toBe('2')
         })
+
+        it('filters by search in title', async () => {
+            const result = await service.findAll({ search: 'article 3' })
+
+            expect(result.total).toBe(1)
+            expect(result.items[0]?.id).toBe('3')
+        })
+
+        it('filters by search in id', async () => {
+            const result = await service.findAll({ search: '2' })
+
+            expect(result.total).toBe(1)
+            expect(result.items[0]?.id).toBe('2')
+        })
+
+        it('filters by multiple tags', async () => {
+            const result = await service.findAll({
+                tags: ['fsd', 'likes'],
+            })
+
+            expect(result.total).toBe(2)
+            expect(result.items.map(item => item.id).sort()).toEqual(['2', '3'])
+        })
     })
 
     describe('findOne', () => {
@@ -239,8 +262,22 @@ describe('ArticlesService', () => {
         })
     })
 
+    describe('findAllCategories', () => {
+        it('returns unique sorted categories', async () => {
+            articlesRepository.find.mockResolvedValue([
+                { category: 'Разработка' },
+                { category: 'Новости' },
+                { category: 'Разработка' },
+            ])
+
+            const result = await service.findAllCategories()
+
+            expect(result.items).toEqual(['Новости', 'Разработка'])
+        })
+    })
+
     describe('findAllForAdmin', () => {
-        it('returns all articles without pagination', async () => {
+        beforeEach(() => {
             articlesRepository.find.mockResolvedValue([
                 article1,
                 article2,
@@ -253,13 +290,25 @@ describe('ArticlesService', () => {
                     { articleId: '3', count: '0' },
                 ]),
             )
+        })
 
+        it('returns all articles without pagination', async () => {
             const result = await service.findAllForAdmin()
 
             expect(result.items).toHaveLength(3)
             expect(result.total).toBe(3)
             expect(result.page).toBe(1)
             expect(result.totalPages).toBe(1)
+        })
+
+        it('applies filters for admin list', async () => {
+            const result = await service.findAllForAdmin({
+                category: 'Новости',
+                search: '1',
+            })
+
+            expect(result.items).toHaveLength(1)
+            expect(result.items[0]?.id).toBe('1')
         })
     })
 

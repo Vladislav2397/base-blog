@@ -5,6 +5,8 @@ import { Repository } from 'typeorm'
 import type {
     AdminUsersListResponseDto,
     AdminUserWithLikedArticlesDto,
+    ArticleCategoriesListResponseDto,
+    ArticlesListParamsDto,
     ArticlesListResponseDto,
     ArticleDto,
     ArticleTagsListResponseDto,
@@ -23,12 +25,18 @@ export class AdminService {
         private readonly articlesService: ArticlesService,
     ) {}
 
-    findAllArticles(): Promise<ArticlesListResponseDto> {
-        return this.articlesService.findAllForAdmin()
+    findAllArticles(
+        query: ArticlesListParamsDto = {},
+    ): Promise<ArticlesListResponseDto> {
+        return this.articlesService.findAllForAdmin(query)
     }
 
     findAllTags(): Promise<ArticleTagsListResponseDto> {
         return this.articlesService.findAllTags()
+    }
+
+    findAllCategories(): Promise<ArticleCategoriesListResponseDto> {
+        return this.articlesService.findAllCategories()
     }
 
     createArticle(data: CreateArticleDto): Promise<ArticleDto> {

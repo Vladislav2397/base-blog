@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { In, Repository } from 'typeorm'
 
 import type {
+    ArticleCategoriesListResponseDto,
     ArticleDto,
     ArticleLikeResponseDto,
     ArticlePreviewDto,
@@ -31,21 +32,10 @@ export class ArticlesService {
         const page = Math.max(1, query.page ?? 1)
         const limit = Math.min(50, Math.max(1, query.limit ?? 10))
 
-        let articles = await this.articlesRepository.find({
+        const allArticles = await this.articlesRepository.find({
             order: { publishedAt: 'DESC' },
         })
-
-        if (query.category) {
-            articles = articles.filter(
-                article => article.category === query.category,
-            )
-        }
-
-        if (query.tag) {
-            articles = articles.filter(article =>
-                article.tags.includes(query.tag!),
-            )
-        }
+        const articles = this.applyArticleFilters(allArticles, query)
 
         const total = articles.length
         const totalPages = Math.max(1, Math.ceil(total / limit))
@@ -114,10 +104,13 @@ export class ArticlesService {
         }
     }
 
-    async findAllForAdmin(): Promise<ArticlesListResponseDto> {
-        const articles = await this.articlesRepository.find({
+    async findAllForAdmin(
+        query: ArticlesListParamsDto = {},
+    ): Promise<ArticlesListResponseDto> {
+        const allArticles = await this.articlesRepository.find({
             order: { publishedAt: 'DESC' },
         })
+        const articles = this.applyArticleFilters(allArticles, query)
         const likesCounts = await this.getLikesCounts(
             articles.map(article => article.id),
         )
@@ -129,8 +122,29 @@ export class ArticlesService {
             items,
             total: articles.length,
             page: 1,
-            limit: articles.length,
+            limit: articles.length || 1,
             totalPages: 1,
+        }
+    }
+
+    async findAllCategories(): Promise<ArticleCategoriesListResponseDto> {
+        const articles = await this.articlesRepository.find({
+            select: { category: true },
+        })
+        const categorySet = new Set<string>()
+
+        for (const article of articles) {
+            const normalized = article.category.trim()
+
+            if (normalized) {
+                categorySet.add(normalized)
+            }
+        }
+
+        return {
+            items: Array.from(categorySet).sort((a, b) =>
+                a.localeCompare(b, 'ru'),
+            ),
         }
     }
 
@@ -239,6 +253,42 @@ export class ArticlesService {
         return articles.map(article =>
             this.toPreview(article, likesCounts.get(article.id) ?? 0),
         )
+    }
+
+    private applyArticleFilters(
+        articles: ArticleEntity[],
+        query: ArticlesListParamsDto,
+    ): ArticleEntity[] {
+        let result = articles
+
+        if (query.category) {
+            result = result.filter(
+                article => article.category === query.category,
+            )
+        }
+
+        const tagFilters = [
+            ...(query.tag ? [query.tag] : []),
+            ...(query.tags ?? []),
+        ]
+
+        if (tagFilters.length > 0) {
+            result = result.filter(article =>
+                tagFilters.some(tag => article.tags.includes(tag)),
+            )
+        }
+
+        const search = query.search?.trim().toLowerCase()
+
+        if (search) {
+            result = result.filter(
+                article =>
+                    article.id.toLowerCase().includes(search) ||
+                    article.title.toLowerCase().includes(search),
+            )
+        }
+
+        return result
     }
 
     private async getLikesCount(articleId: string): Promise<number> {

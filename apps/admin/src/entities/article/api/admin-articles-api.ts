@@ -1,15 +1,23 @@
 import { apiFetch, createAuthHeaders } from '@/shared/api'
+import { buildArticlesQuery } from '@/shared/lib/build-articles-query'
 import type {
     ArticleDto,
+    ArticlesListParamsDto,
     ArticlesListResponseDto,
     CreateArticleDto,
     UpdateArticleDto,
 } from '@/shared/types'
 
-export function fetchAdminArticles(token: string) {
-    return apiFetch<ArticlesListResponseDto>('/admin/articles', {
-        headers: createAuthHeaders(token),
-    })
+export function fetchAdminArticles(
+    token: string,
+    params?: ArticlesListParamsDto,
+) {
+    return apiFetch<ArticlesListResponseDto>(
+        `/admin/articles${buildArticlesQuery(params)}`,
+        {
+            headers: createAuthHeaders(token),
+        },
+    )
 }
 
 export function fetchArticle(id: string) {

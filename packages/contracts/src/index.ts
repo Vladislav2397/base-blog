@@ -14,6 +14,7 @@ export type {
     ArticlesListParamsDto,
     ArticlesListResponseDto,
     ArticleTagsListResponseDto,
+    ArticleCategoriesListResponseDto,
     CreateArticleDto,
     UpdateArticleDto,
 } from './article'
