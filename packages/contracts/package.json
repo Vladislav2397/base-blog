@@ -2,6 +2,7 @@
     "name": "@base-blog/contracts",
     "version": "0.0.0",
     "private": true,
+    "prettier": "@base-blog/prettier-config",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
@@ -15,6 +16,8 @@
         "build": "tsc -p tsconfig.json"
     },
     "devDependencies": {
+        "@base-blog/prettier-config": "*",
+        "prettier": "3.8.3",
         "typescript": "^5.7.3"
     }
 }
