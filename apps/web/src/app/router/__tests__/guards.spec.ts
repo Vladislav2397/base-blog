@@ -42,6 +42,26 @@ describe('router auth guards', () => {
         expect(router.currentRoute.value.name).toBe('login')
     })
 
+    it('redirects authenticated user from /register to profile', async () => {
+        const router = createTestRouter()
+        const authStore = useAuthStore()
+
+        authStore.$patch({
+            token: 'token',
+            user: {
+                id: '1',
+                email: 'user@example.com',
+                name: 'User',
+                role: 'user',
+            },
+        })
+
+        await router.push('/register')
+        await router.isReady()
+
+        expect(router.currentRoute.value.name).toBe('profile')
+    })
+
     it('redirects authenticated user from /login to profile', async () => {
         const router = createTestRouter()
         const authStore = useAuthStore()

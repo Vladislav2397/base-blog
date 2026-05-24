@@ -30,11 +30,10 @@ function handleLogout() {
                     to="/profile">
                     Лайкнутые
                 </AppLink>
-                <AppLink
-                    v-if="!authStore.isAuthenticated"
-                    to="/login">
-                    Войти
-                </AppLink>
+                <template v-if="!authStore.isAuthenticated">
+                    <AppLink to="/login">Войти</AppLink>
+                    <AppLink to="/register">Регистрация</AppLink>
+                </template>
                 <template v-else>
                     <span class="user">{{ authStore.user?.email }}</span>
                     <button

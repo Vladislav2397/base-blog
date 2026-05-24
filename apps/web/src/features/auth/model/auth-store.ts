@@ -4,6 +4,8 @@ import { defineStore } from 'pinia'
 import type { UserDto } from '@/shared/types'
 
 import { login as loginRequest } from '../api/login'
+import { register as registerRequest } from '../api/register'
+import type { RegisterCredentialsDto } from './types'
 
 const TOKEN_STORAGE_KEY = 'baseblog_token'
 const USER_STORAGE_KEY = 'baseblog_user'
@@ -30,21 +32,24 @@ export const useAuthStore = defineStore('auth', () => {
 
     const isAuthenticated = computed(() => Boolean(token.value && user.value))
 
+    function applyAuthResponse(response: {
+        token: string
+        user: UserDto
+    }) {
+        token.value = response.token
+        user.value = response.user
+
+        localStorage.setItem(TOKEN_STORAGE_KEY, response.token)
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user))
+    }
+
     async function login(email: string, password: string) {
         isLoading.value = true
         error.value = null
 
         try {
             const response = await loginRequest({ email, password })
-
-            token.value = response.token
-            user.value = response.user
-
-            localStorage.setItem(TOKEN_STORAGE_KEY, response.token)
-            localStorage.setItem(
-                USER_STORAGE_KEY,
-                JSON.stringify(response.user),
-            )
+            applyAuthResponse(response)
 
             return response
         } catch (cause) {
@@ -52,6 +57,26 @@ export const useAuthStore = defineStore('auth', () => {
                 cause instanceof Error
                     ? cause.message
                     : 'Не удалось выполнить вход'
+            throw cause
+        } finally {
+            isLoading.value = false
+        }
+    }
+
+    async function register(credentials: RegisterCredentialsDto) {
+        isLoading.value = true
+        error.value = null
+
+        try {
+            const response = await registerRequest(credentials)
+            applyAuthResponse(response)
+
+            return response
+        } catch (cause) {
+            error.value =
+                cause instanceof Error
+                    ? cause.message
+                    : 'Не удалось зарегистрироваться'
             throw cause
         } finally {
             isLoading.value = false
@@ -78,6 +103,7 @@ export const useAuthStore = defineStore('auth', () => {
         error,
         isAuthenticated,
         login,
+        register,
         logout,
         clearError,
     }

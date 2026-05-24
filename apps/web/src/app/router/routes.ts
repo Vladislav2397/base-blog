@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import { HomePage } from '@/pages/home'
 import { ArticlePage } from '@/pages/article'
 import { LoginPage } from '@/pages/login'
+import { RegisterPage } from '@/pages/register'
 import { ProfilePage } from '@/pages/profile'
 
 export const routes: RouteRecordRaw[] = [
@@ -23,6 +24,12 @@ export const routes: RouteRecordRaw[] = [
         name: 'login',
         component: LoginPage,
         meta: { title: 'Вход', guestOnly: true },
+    },
+    {
+        path: '/register',
+        name: 'register',
+        component: RegisterPage,
+        meta: { title: 'Регистрация', guestOnly: true },
     },
     {
         path: '/profile',

@@ -7,6 +7,10 @@ import { AuthForm } from '@/features/auth'
         <h1 class="title">Вход</h1>
         <p class="subtitle">Авторизация по email и паролю</p>
         <AuthForm />
+        <p class="footer">
+            Нет аккаунта?
+            <RouterLink to="/register">Зарегистрироваться</RouterLink>
+        </p>
     </section>
 </template>
 
@@ -23,5 +27,20 @@ import { AuthForm } from '@/features/auth'
 .subtitle {
     margin: 0 0 1.5rem;
     color: #6b7280;
+}
+
+.footer {
+    margin: 1.5rem 0 0;
+    font-size: 0.9375rem;
+    color: #6b7280;
+}
+
+.footer a {
+    color: #2563eb;
+    font-weight: 500;
+}
+
+.footer a:hover {
+    color: #1d4ed8;
 }
 </style>

@@ -1,1 +1,5 @@
-export type { AuthResponseDto, LoginCredentialsDto } from '@base-blog/contracts'
+export type {
+    AuthResponseDto,
+    LoginCredentialsDto,
+    RegisterCredentialsDto,
+} from '@base-blog/contracts'
