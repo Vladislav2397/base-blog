@@ -1,0 +1,23 @@
+FROM node:20-bookworm-slim AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json turbo.json ./
+COPY apps/admin/package.json ./apps/admin/
+COPY apps/api/package.json ./apps/api/
+COPY packages/contracts/package.json ./packages/contracts/
+
+RUN npm ci --workspace=@base-blog/admin --include-workspace-root
+
+COPY packages/contracts ./packages/contracts
+COPY apps/admin ./apps/admin
+
+RUN npm run build --workspace=@base-blog/contracts \
+    && npm run build --workspace=@base-blog/admin
+
+FROM nginx:1.27-alpine AS production
+
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/admin/dist /usr/share/nginx/html
+
+EXPOSE 80
