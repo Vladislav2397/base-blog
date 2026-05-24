@@ -1,6 +1,17 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
+
+import { useAuthStore } from '@/features/auth'
 import { AppContainer, AppLink } from '@/shared/ui'
 import { APP_NAME } from '@/shared/config'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+function handleLogout() {
+    authStore.logout()
+    router.push('/login')
+}
 </script>
 
 <template>
@@ -14,8 +25,25 @@ import { APP_NAME } from '@/shared/config'
 
             <nav class="nav">
                 <AppLink to="/">Статьи</AppLink>
-                <AppLink to="/profile">Лайкнутые</AppLink>
-                <AppLink to="/login">Войти</AppLink>
+                <AppLink
+                    v-if="authStore.isAuthenticated"
+                    to="/profile">
+                    Лайкнутые
+                </AppLink>
+                <AppLink
+                    v-if="!authStore.isAuthenticated"
+                    to="/login">
+                    Войти
+                </AppLink>
+                <template v-else>
+                    <span class="user">{{ authStore.user?.email }}</span>
+                    <button
+                        class="logout"
+                        type="button"
+                        @click="handleLogout">
+                        Выйти
+                    </button>
+                </template>
             </nav>
         </AppContainer>
     </header>
@@ -42,7 +70,25 @@ import { APP_NAME } from '@/shared/config'
 
 .nav {
     display: flex;
+    align-items: center;
     gap: 1rem;
     font-size: 0.9375rem;
+}
+
+.user {
+    color: #6b7280;
+}
+
+.logout {
+    padding: 0;
+    border: none;
+    font: inherit;
+    color: #2563eb;
+    background: none;
+    cursor: pointer;
+}
+
+.logout:hover {
+    color: #1d4ed8;
 }
 </style>

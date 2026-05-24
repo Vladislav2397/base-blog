@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { useAuthStore } from '@/features/auth'
+
 import { routes } from './routes'
 
 const router = createRouter({
@@ -8,6 +10,18 @@ const router = createRouter({
     scrollBehavior() {
         return { top: 0 }
     },
+})
+
+router.beforeEach((to) => {
+    const authStore = useAuthStore()
+
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+        return { name: 'login' }
+    }
+
+    if (to.meta.guestOnly && authStore.isAuthenticated) {
+        return { name: 'profile' }
+    }
 })
 
 router.afterEach((to) => {

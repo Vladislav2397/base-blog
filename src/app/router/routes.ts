@@ -22,12 +22,12 @@ export const routes: RouteRecordRaw[] = [
         path: '/login',
         name: 'login',
         component: LoginPage,
-        meta: { title: 'Вход' },
+        meta: { title: 'Вход', guestOnly: true },
     },
     {
         path: '/profile',
         name: 'profile',
         component: ProfilePage,
-        meta: { title: 'Лайкнутые статьи' },
+        meta: { title: 'Лайкнутые статьи', requiresAuth: true },
     },
 ]

@@ -1,0 +1,78 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+
+import type { User } from '@/shared/types'
+
+import { login as loginRequest } from '../api/login'
+
+const TOKEN_STORAGE_KEY = 'baseblog_token'
+const USER_STORAGE_KEY = 'baseblog_user'
+
+function readStoredUser(): User | null {
+    const raw = localStorage.getItem(USER_STORAGE_KEY)
+
+    if (!raw) {
+        return null
+    }
+
+    try {
+        return JSON.parse(raw) as User
+    } catch {
+        return null
+    }
+}
+
+export const useAuthStore = defineStore('auth', () => {
+    const user = ref<User | null>(readStoredUser())
+    const token = ref<string | null>(localStorage.getItem(TOKEN_STORAGE_KEY))
+    const isLoading = ref(false)
+    const error = ref<string | null>(null)
+
+    const isAuthenticated = computed(() => Boolean(token.value && user.value))
+
+    async function login(email: string, password: string) {
+        isLoading.value = true
+        error.value = null
+
+        try {
+            const response = await loginRequest({ email, password })
+
+            token.value = response.token
+            user.value = response.user
+
+            localStorage.setItem(TOKEN_STORAGE_KEY, response.token)
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user))
+
+            return response
+        } catch (cause) {
+            error.value = cause instanceof Error ? cause.message : 'Не удалось выполнить вход'
+            throw cause
+        } finally {
+            isLoading.value = false
+        }
+    }
+
+    function logout() {
+        user.value = null
+        token.value = null
+        error.value = null
+
+        localStorage.removeItem(TOKEN_STORAGE_KEY)
+        localStorage.removeItem(USER_STORAGE_KEY)
+    }
+
+    function clearError() {
+        error.value = null
+    }
+
+    return {
+        user,
+        token,
+        isLoading,
+        error,
+        isAuthenticated,
+        login,
+        logout,
+        clearError,
+    }
+})

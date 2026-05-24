@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
 
 import App from '@/app/App.vue'
@@ -20,7 +21,7 @@ describe('App', () => {
 
         const wrapper = mount(App, {
             global: {
-                plugins: [router],
+                plugins: [createPinia(), router],
             },
         })
 
