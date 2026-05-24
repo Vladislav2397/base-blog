@@ -1,18 +1,7 @@
 <script setup lang="ts">
-import { ArticleCard } from '@/entities/article'
-import type { ArticlePreview } from '@/shared/types'
+import { ArticleCard, useArticlesQuery } from '@/entities/article'
 
-const articles: ArticlePreview[] = [
-    {
-        id: '1',
-        title: 'Добро пожаловать в BaseBlog',
-        excerpt: 'Базовый лейаут проекта готов. Здесь будет список статей.',
-        category: 'Новости',
-        tags: ['baseblog'],
-        likesCount: 0,
-        publishedAt: '2026-05-24',
-    },
-]
+const { data, isPending, isError, error } = useArticlesQuery()
 </script>
 
 <template>
@@ -20,9 +9,29 @@ const articles: ArticlePreview[] = [
         <h1 class="title">Статьи</h1>
         <p class="subtitle">Список публикаций блога</p>
 
-        <div class="list">
+        <p
+            v-if="isPending"
+            class="status">
+            Загрузка статей...
+        </p>
+
+        <p
+            v-else-if="isError"
+            class="status status--error">
+            {{ error?.message ?? 'Не удалось загрузить статьи' }}
+        </p>
+
+        <p
+            v-else-if="!data?.items.length"
+            class="status">
+            Статей пока нет
+        </p>
+
+        <div
+            v-else
+            class="list">
             <ArticleCard
-                v-for="article in articles"
+                v-for="article in data.items"
                 :key="article.id"
                 :article="article" />
         </div>
@@ -38,6 +47,14 @@ const articles: ArticlePreview[] = [
 .subtitle {
     margin: 0 0 1.5rem;
     color: #6b7280;
+}
+
+.status {
+    color: #6b7280;
+}
+
+.status--error {
+    color: #dc2626;
 }
 
 .list {

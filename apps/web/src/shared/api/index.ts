@@ -4,6 +4,16 @@ import { ApiError } from './errors'
 
 export { ApiError } from './errors'
 
+export function createAuthHeaders(token: string | null | undefined): HeadersInit {
+    if (!token) {
+        return {}
+    }
+
+    return {
+        Authorization: `Bearer ${token}`,
+    }
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await fetch(`${API_BASE_URL}${path}`, {
         ...init,

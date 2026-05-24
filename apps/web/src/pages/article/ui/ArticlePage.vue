@@ -1,26 +1,86 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { useArticleQuery } from '@/entities/article'
+import { LikeArticleButton } from '@/features/like-article'
 import { AppLink } from '@/shared/ui'
 
 const route = useRoute()
-const articleId = route.params.id
+const articleId = computed(() => String(route.params.id))
+
+const { data: article, isPending, isError, error } = useArticleQuery(articleId)
 </script>
 
 <template>
     <article>
         <AppLink to="/">&larr; Назад к списку</AppLink>
-        <h1 class="title">Статья #{{ articleId }}</h1>
-        <p class="placeholder">Здесь будет содержимое статьи.</p>
+
+        <p
+            v-if="isPending"
+            class="status">
+            Загрузка статьи...
+        </p>
+
+        <p
+            v-else-if="isError"
+            class="status status--error">
+            {{ error?.message ?? 'Не удалось загрузить статью' }}
+        </p>
+
+        <template v-else-if="article">
+            <header class="header">
+                <h1 class="title">{{ article.title }}</h1>
+                <p class="meta">
+                    <span>{{ article.category }}</span>
+                    <span>{{ article.publishedAt }}</span>
+                </p>
+            </header>
+
+            <div
+                class="content"
+                v-html="article.content" />
+
+            <LikeArticleButton
+                :article-id="article.id"
+                :likes-count="article.likesCount" />
+        </template>
     </article>
 </template>
 
 <style scoped>
+.header {
+    margin: 1rem 0;
+}
+
 .title {
-    margin: 1rem 0 0.5rem;
+    margin: 0 0 0.5rem;
     font-size: 1.75rem;
 }
 
-.placeholder {
+.meta {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
     color: #6b7280;
+    font-size: 0.875rem;
+}
+
+.content {
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.content :deep(p) {
+    margin: 0 0 1rem;
+}
+
+.status {
+    margin-top: 1rem;
+    color: #6b7280;
+}
+
+.status--error {
+    color: #dc2626;
 }
 </style>
