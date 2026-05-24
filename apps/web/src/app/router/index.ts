@@ -12,7 +12,7 @@ const router = createRouter({
     },
 })
 
-router.beforeEach((to) => {
+router.beforeEach(to => {
     const authStore = useAuthStore()
 
     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
@@ -24,7 +24,7 @@ router.beforeEach((to) => {
     }
 })
 
-router.afterEach((to) => {
+router.afterEach(to => {
     const title = typeof to.meta.title === 'string' ? to.meta.title : 'BaseBlog'
     document.title = `${title} | BaseBlog`
 })

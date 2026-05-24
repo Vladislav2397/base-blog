@@ -35,13 +35,19 @@ export class AuthService {
         }
 
         if (password.length < 6) {
-            throw new BadRequestException('Пароль должен быть не короче 6 символов')
+            throw new BadRequestException(
+                'Пароль должен быть не короче 6 символов',
+            )
         }
 
-        const exists = await this.usersRepository.existsBy({ email: normalizedEmail })
+        const exists = await this.usersRepository.existsBy({
+            email: normalizedEmail,
+        })
 
         if (exists) {
-            throw new ConflictException('Пользователь с таким email уже существует')
+            throw new ConflictException(
+                'Пользователь с таким email уже существует',
+            )
         }
 
         const user = await this.usersRepository.save({
@@ -57,7 +63,9 @@ export class AuthService {
 
     async login(email: string, password: string): Promise<AuthResponseDto> {
         const normalizedEmail = email.trim().toLowerCase()
-        const user = await this.usersRepository.findOneBy({ email: normalizedEmail })
+        const user = await this.usersRepository.findOneBy({
+            email: normalizedEmail,
+        })
 
         if (!user || !(await verifyPassword(password, user.passwordHash))) {
             throw new UnauthorizedException('Неверный email или пароль')
@@ -73,7 +81,9 @@ export class AuthService {
             return null
         }
 
-        const user = await this.usersRepository.findOneBy({ id: authToken.userId })
+        const user = await this.usersRepository.findOneBy({
+            id: authToken.userId,
+        })
 
         return user ? toPublicUser(user) : null
     }

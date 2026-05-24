@@ -9,7 +9,10 @@ import { AuthTokenEntity } from '../entities/auth-token.entity'
 import { UserEntity } from '../entities/user.entity'
 
 export function getDatabasePath(): string {
-    return process.env.DATABASE_PATH ?? join(process.cwd(), 'data', 'baseblog.sqlite')
+    return (
+        process.env.DATABASE_PATH ??
+        join(process.cwd(), 'data', 'baseblog.sqlite')
+    )
 }
 
 export function buildTypeOrmConfig(): TypeOrmModuleOptions {
@@ -22,7 +25,12 @@ export function buildTypeOrmConfig(): TypeOrmModuleOptions {
     return {
         type: 'better-sqlite3',
         database,
-        entities: [UserEntity, ArticleEntity, ArticleLikeEntity, AuthTokenEntity],
+        entities: [
+            UserEntity,
+            ArticleEntity,
+            ArticleLikeEntity,
+            AuthTokenEntity,
+        ],
         synchronize: true,
     }
 }

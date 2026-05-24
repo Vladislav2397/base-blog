@@ -20,7 +20,9 @@ export class ArticlesService {
         private readonly articleLikesRepository: Repository<ArticleLikeEntity>,
     ) {}
 
-    async findAll(query: ArticlesListParamsDto): Promise<ArticlesListResponseDto> {
+    async findAll(
+        query: ArticlesListParamsDto,
+    ): Promise<ArticlesListResponseDto> {
         const page = Math.max(1, query.page ?? 1)
         const limit = Math.min(50, Math.max(1, query.limit ?? 10))
 

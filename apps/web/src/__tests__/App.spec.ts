@@ -50,7 +50,11 @@ describe('App', () => {
 
         const wrapper = mount(App, {
             global: {
-                plugins: [createPinia(), [vueQueryPlugin, vueQueryOptions], router],
+                plugins: [
+                    createPinia(),
+                    [vueQueryPlugin, vueQueryOptions],
+                    router,
+                ],
             },
         })
 

@@ -8,7 +8,10 @@ import { ArticlesController } from './articles.controller'
 import { ArticlesService } from './articles.service'
 
 @Module({
-    imports: [AuthModule, TypeOrmModule.forFeature([ArticleEntity, ArticleLikeEntity])],
+    imports: [
+        AuthModule,
+        TypeOrmModule.forFeature([ArticleEntity, ArticleLikeEntity]),
+    ],
     controllers: [ArticlesController],
     providers: [ArticlesService],
 })

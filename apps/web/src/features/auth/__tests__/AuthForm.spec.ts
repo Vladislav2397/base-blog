@@ -8,7 +8,13 @@ import { AuthForm } from '@/features/auth'
 function createTestRouter() {
     return createRouter({
         history: createWebHistory(),
-        routes: [{ path: '/profile', name: 'profile', component: { template: '<div />' } }],
+        routes: [
+            {
+                path: '/profile',
+                name: 'profile',
+                component: { template: '<div />' },
+            },
+        ],
     })
 }
 
@@ -43,23 +49,24 @@ describe('AuthForm', () => {
         const { useAuthStore } = await import('@/features/auth')
         const authStore = useAuthStore()
 
-        authStore.login = vi
-            .fn()
-            .mockResolvedValue({
-                token: 'token',
-                user: {
-                    id: '1',
-                    email: 'user@example.com',
-                    name: 'User',
-                    role: 'user',
-                },
-            })
+        authStore.login = vi.fn().mockResolvedValue({
+            token: 'token',
+            user: {
+                id: '1',
+                email: 'user@example.com',
+                name: 'User',
+                role: 'user',
+            },
+        })
 
         await wrapper.find('input[name="email"]').setValue('user@example.com')
         await wrapper.find('input[name="password"]').setValue('123456')
         await wrapper.find('form').trigger('submit.prevent')
 
-        expect(authStore.login).toHaveBeenCalledWith('user@example.com', '123456')
+        expect(authStore.login).toHaveBeenCalledWith(
+            'user@example.com',
+            '123456',
+        )
         expect(pushSpy).toHaveBeenCalledWith('/profile')
     })
 })

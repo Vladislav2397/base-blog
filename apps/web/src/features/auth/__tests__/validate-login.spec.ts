@@ -11,7 +11,10 @@ describe('validateLoginForm', () => {
     })
 
     it('returns error for invalid email', () => {
-        const errors = validateLoginForm({ email: 'invalid', password: '123456' })
+        const errors = validateLoginForm({
+            email: 'invalid',
+            password: '123456',
+        })
 
         expect(errors.email).toBeDefined()
         expect(errors.password).toBeUndefined()

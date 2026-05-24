@@ -27,7 +27,12 @@ const emit = defineEmits<{
             :placeholder="placeholder"
             :disabled="disabled"
             :value="modelValue"
-            @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)" />
+            @input="
+                emit(
+                    'update:modelValue',
+                    ($event.target as HTMLInputElement).value,
+                )
+            " />
         <span
             v-if="error"
             class="error">

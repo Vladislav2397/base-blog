@@ -19,7 +19,7 @@ export function useLikeArticleMutation() {
         onSuccess: (updatedArticle, articleId) => {
             queryClient.setQueryData<ArticleDto>(
                 articleQueryKeys.detail(articleId),
-                (current) =>
+                current =>
                     current
                         ? {
                               ...current,
@@ -28,8 +28,12 @@ export function useLikeArticleMutation() {
                         : current,
             )
 
-            queryClient.invalidateQueries({ queryKey: articleQueryKeys.lists() })
-            queryClient.invalidateQueries({ queryKey: articleQueryKeys.liked() })
+            queryClient.invalidateQueries({
+                queryKey: articleQueryKeys.lists(),
+            })
+            queryClient.invalidateQueries({
+                queryKey: articleQueryKeys.liked(),
+            })
         },
     })
 }

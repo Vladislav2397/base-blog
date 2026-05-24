@@ -41,11 +41,17 @@ export const useAuthStore = defineStore('auth', () => {
             user.value = response.user
 
             localStorage.setItem(TOKEN_STORAGE_KEY, response.token)
-            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user))
+            localStorage.setItem(
+                USER_STORAGE_KEY,
+                JSON.stringify(response.user),
+            )
 
             return response
         } catch (cause) {
-            error.value = cause instanceof Error ? cause.message : 'Не удалось выполнить вход'
+            error.value =
+                cause instanceof Error
+                    ? cause.message
+                    : 'Не удалось выполнить вход'
             throw cause
         } finally {
             isLoading.value = false

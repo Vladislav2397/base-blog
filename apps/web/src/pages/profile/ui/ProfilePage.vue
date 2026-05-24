@@ -7,7 +7,12 @@ import { useAuthStore } from '@/features/auth'
 const authStore = useAuthStore()
 const { token } = storeToRefs(authStore)
 
-const { data: likedArticles, isPending, isError, error } = useLikedArticlesQuery(token)
+const {
+    data: likedArticles,
+    isPending,
+    isError,
+    error,
+} = useLikedArticlesQuery(token)
 </script>
 
 <template>
