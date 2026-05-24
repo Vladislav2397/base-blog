@@ -34,29 +34,52 @@ export class SeedService {
     ) {}
 
     async run(options: SeedOptions = {}): Promise<SeedResult> {
-        const usersCount = await this.usersRepository.count()
+        if (options.force) {
+            await this.clearDatabase()
+            await this.seedUsers()
+            await this.seedArticles()
+            await this.seedLikes()
 
-        if (usersCount > 0 && !options.force) {
+            this.logger.log('База данных успешно предзаполнена')
+
             return {
-                seeded: false,
-                message:
-                    'База уже содержит данные. Используйте --force для перезаписи.',
+                seeded: true,
+                message: 'Данные успешно добавлены',
             }
         }
 
-        if (options.force) {
-            await this.clearDatabase()
+        const usersCount = await this.usersRepository.count()
+
+        if (usersCount === 0) {
+            await this.seedUsers()
+            await this.seedArticles()
+            await this.seedLikes()
+
+            this.logger.log('База данных успешно предзаполнена')
+
+            return {
+                seeded: true,
+                message: 'Данные успешно добавлены',
+            }
         }
 
-        await this.seedUsers()
-        await this.seedArticles()
-        await this.seedLikes()
+        const addedUsers = await this.seedMissingUsers()
 
-        this.logger.log('База данных успешно предзаполнена')
+        if (addedUsers > 0) {
+            this.logger.log(
+                `Добавлены отсутствующие пользователи из seed: ${addedUsers}`,
+            )
+
+            return {
+                seeded: true,
+                message: `Добавлено пользователей: ${addedUsers}`,
+            }
+        }
 
         return {
-            seeded: true,
-            message: 'Данные успешно добавлены',
+            seeded: false,
+            message:
+                'База уже содержит данные. Используйте --force для перезаписи.',
         }
     }
 
@@ -69,14 +92,39 @@ export class SeedService {
 
     private async seedUsers(): Promise<void> {
         for (const user of seedUsers) {
-            await this.usersRepository.save({
-                id: user.id,
-                email: user.email,
-                name: user.name,
-                role: user.role,
-                passwordHash: await hashPassword(user.password),
-            })
+            await this.saveSeedUser(user)
         }
+    }
+
+    private async seedMissingUsers(): Promise<number> {
+        let added = 0
+
+        for (const user of seedUsers) {
+            const existing = await this.usersRepository.findOneBy({
+                email: user.email,
+            })
+
+            if (existing) {
+                continue
+            }
+
+            await this.saveSeedUser(user)
+            added++
+        }
+
+        return added
+    }
+
+    private async saveSeedUser(
+        user: (typeof seedUsers)[number],
+    ): Promise<void> {
+        await this.usersRepository.save({
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            passwordHash: await hashPassword(user.password),
+        })
     }
 
     private async seedArticles(): Promise<void> {

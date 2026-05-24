@@ -27,6 +27,15 @@ export interface ArticlesListResponseDto {
     totalPages: number
 }
 
+export interface CreateArticleDto {
+    title: string
+    excerpt: string
+    content: string
+    category: string
+    tags: string[]
+    publishedAt: string
+}
+
 export interface UpdateArticleDto {
     title?: string
     excerpt?: string

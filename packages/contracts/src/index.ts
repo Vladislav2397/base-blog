@@ -12,6 +12,7 @@ export type {
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
+    CreateArticleDto,
     UpdateArticleDto,
 } from './article'
 export type { UserDto, UserRoleDto } from './user'

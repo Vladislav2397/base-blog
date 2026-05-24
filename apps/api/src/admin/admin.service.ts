@@ -7,6 +7,7 @@ import type {
     AdminUserWithLikedArticlesDto,
     ArticlesListResponseDto,
     ArticleDto,
+    CreateArticleDto,
     UpdateArticleDto,
 } from '@base-blog/contracts'
 import { ArticlesService } from '../articles/articles.service'
@@ -25,8 +26,16 @@ export class AdminService {
         return this.articlesService.findAllForAdmin()
     }
 
+    createArticle(data: CreateArticleDto): Promise<ArticleDto> {
+        return this.articlesService.create(data)
+    }
+
     updateArticle(id: string, data: UpdateArticleDto): Promise<ArticleDto> {
         return this.articlesService.update(id, data)
+    }
+
+    deleteArticle(id: string): Promise<void> {
+        return this.articlesService.remove(id)
     }
 
     async findAllUsersWithLikedArticles(): Promise<AdminUsersListResponseDto> {

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
+import { randomUUID } from 'node:crypto'
 import { In, Repository } from 'typeorm'
 
 import type {
@@ -7,6 +8,7 @@ import type {
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
+    CreateArticleDto,
     UpdateArticleDto,
 } from '@base-blog/contracts'
 import { ArticleEntity } from '../database/entities/article.entity'
@@ -116,6 +118,31 @@ export class ArticlesService {
             limit: articles.length,
             totalPages: 1,
         }
+    }
+
+    async create(data: CreateArticleDto): Promise<ArticleDto> {
+        const article = await this.articlesRepository.save({
+            id: randomUUID(),
+            title: data.title,
+            excerpt: data.excerpt,
+            content: data.content,
+            category: data.category,
+            tags: data.tags,
+            publishedAt: data.publishedAt,
+        })
+
+        return this.toArticle(article, 0)
+    }
+
+    async remove(id: string): Promise<void> {
+        const article = await this.articlesRepository.findOneBy({ id })
+
+        if (!article) {
+            throw new NotFoundException('Статья не найдена')
+        }
+
+        await this.articleLikesRepository.delete({ articleId: id })
+        await this.articlesRepository.delete({ id })
     }
 
     async update(id: string, data: UpdateArticleDto): Promise<ArticleDto> {

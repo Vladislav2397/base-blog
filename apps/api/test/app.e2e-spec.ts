@@ -152,6 +152,28 @@ describe('BaseBlog API (e2e)', () => {
                 })
         })
 
+        it('/api/admin/articles (POST) creates article', async () => {
+            const token = await loginAsAdmin()
+
+            return request(app.getHttpServer())
+                .post('/api/admin/articles')
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    title: 'Новая статья',
+                    excerpt: 'Краткое описание',
+                    content: '<p>Текст</p>',
+                    category: 'Тест',
+                    tags: ['admin'],
+                    publishedAt: '2026-05-25',
+                })
+                .expect(201)
+                .expect(response => {
+                    const body = getBody<ArticleDto>(response)
+                    expect(body.title).toBe('Новая статья')
+                    expect(body.id).toBeDefined()
+                })
+        })
+
         it('/api/admin/articles/:id (PATCH) updates article', async () => {
             const token = await loginAsAdmin()
 
@@ -164,6 +186,34 @@ describe('BaseBlog API (e2e)', () => {
                     const body = getBody<ArticleDto>(response)
                     expect(body.title).toBe('Обновлённый заголовок')
                 })
+        })
+
+        it('/api/admin/articles/:id (DELETE) removes article', async () => {
+            const token = await loginAsAdmin()
+
+            const createResponse = await request(app.getHttpServer())
+                .post('/api/admin/articles')
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    title: 'На удаление',
+                    excerpt: 'Excerpt',
+                    content: '<p>x</p>',
+                    category: 'Тест',
+                    tags: [],
+                    publishedAt: '2026-05-25',
+                })
+                .expect(201)
+
+            const { id } = getBody<ArticleDto>(createResponse)
+
+            await request(app.getHttpServer())
+                .delete(`/api/admin/articles/${id}`)
+                .set('Authorization', `Bearer ${token}`)
+                .expect(204)
+
+            return request(app.getHttpServer())
+                .get(`/api/articles/${id}`)
+                .expect(404)
         })
 
         it('/api/admin/users (GET) returns users with liked articles', async () => {

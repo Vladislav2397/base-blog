@@ -50,12 +50,20 @@ function createQueryBuilderMock(rows: { articleId: string; count: string }[]) {
 describe('ArticlesService', () => {
     let service: ArticlesService
     let articlesRepository: jest.Mocked<
-        Pick<Repository<ArticleEntity>, 'find' | 'findOneBy' | 'save'>
+        Pick<
+            Repository<ArticleEntity>,
+            'find' | 'findOneBy' | 'save' | 'delete'
+        >
     >
     let articleLikesRepository: jest.Mocked<
         Pick<
             Repository<ArticleLikeEntity>,
-            'findOneBy' | 'save' | 'countBy' | 'find' | 'createQueryBuilder'
+            | 'findOneBy'
+            | 'save'
+            | 'countBy'
+            | 'find'
+            | 'createQueryBuilder'
+            | 'delete'
         >
     >
 
@@ -64,6 +72,7 @@ describe('ArticlesService', () => {
             find: jest.fn(),
             findOneBy: jest.fn(),
             save: jest.fn(),
+            delete: jest.fn(),
         }
 
         articleLikesRepository = {
@@ -72,6 +81,7 @@ describe('ArticlesService', () => {
             countBy: jest.fn(),
             find: jest.fn(),
             createQueryBuilder: jest.fn(),
+            delete: jest.fn(),
         }
 
         const module: TestingModule = await Test.createTestingModule({
@@ -210,6 +220,53 @@ describe('ArticlesService', () => {
             expect(result.total).toBe(3)
             expect(result.page).toBe(1)
             expect(result.totalPages).toBe(1)
+        })
+    })
+
+    describe('create', () => {
+        it('creates article and returns ArticleDto', async () => {
+            articlesRepository.save.mockImplementation(async article => article)
+
+            const result = await service.create({
+                title: 'New article',
+                excerpt: 'Excerpt',
+                content: '<p>Content</p>',
+                category: 'Новости',
+                tags: ['tag'],
+                publishedAt: '2026-05-25',
+            })
+
+            expect(articlesRepository.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    title: 'New article',
+                    category: 'Новости',
+                }),
+            )
+            expect(result.title).toBe('New article')
+            expect(result.likesCount).toBe(0)
+        })
+    })
+
+    describe('remove', () => {
+        it('deletes article and its likes', async () => {
+            articlesRepository.findOneBy.mockResolvedValue(article1)
+            articleLikesRepository.delete.mockResolvedValue({ affected: 1 })
+            articlesRepository.delete.mockResolvedValue({ affected: 1 })
+
+            await service.remove('1')
+
+            expect(articleLikesRepository.delete).toHaveBeenCalledWith({
+                articleId: '1',
+            })
+            expect(articlesRepository.delete).toHaveBeenCalledWith({ id: '1' })
+        })
+
+        it('throws NotFoundException when article is missing', async () => {
+            articlesRepository.findOneBy.mockResolvedValue(null)
+
+            await expect(service.remove('missing')).rejects.toThrow(
+                NotFoundException,
+            )
         })
     })
 
