@@ -1,54 +1,69 @@
 # Base Blog
 
-This template should help get you started developing with Vue 3 in Vite.
+Monorepo проекта BaseBlog на [Turborepo](https://turbo.build/) с npm workspaces.
 
-## Recommended IDE Setup
+## Структура
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+```
+apps/
+  web/   — Vue 3 + Vite (frontend)
+  api/   — NestJS (backend)
+```
 
-## Recommended Browser Setup
+## Требования
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-    - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-    - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-    - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-    - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- Node.js `^20.19.0` или `>=22.12.0`
+- npm `10.x`
 
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Установка
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+## Команды
+
+Запуск всех приложений в режиме разработки:
 
 ```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3000
+
+Сборка всех приложений:
 
 ```sh
 npm run build
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
+Линтинг:
 
 ```sh
 npm run lint
+```
+
+Тесты:
+
+```sh
+npm run test
+```
+
+## Отдельные приложения
+
+### Frontend (`apps/web`)
+
+```sh
+npm run dev --workspace=@base-blog/web
+npm run build --workspace=@base-blog/web
+npm run test --workspace=@base-blog/web
+```
+
+### Backend (`apps/api`)
+
+```sh
+npm run dev --workspace=@base-blog/api
+npm run build --workspace=@base-blog/api
+npm run test --workspace=@base-blog/api
 ```
