@@ -9,6 +9,7 @@ export type {
 } from './admin'
 export type {
     ArticleDto,
+    ArticleLikeResponseDto,
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,

@@ -4,7 +4,7 @@ import {
     fetchArticle,
     fetchArticles,
     fetchLikedArticles,
-    likeArticle,
+    toggleArticleLike,
 } from '../articles-api'
 
 const apiFetchMock =
@@ -70,7 +70,7 @@ describe('articles-api', () => {
         })
     })
 
-    it('likeArticle sends POST with Authorization header', async () => {
+    it('toggleArticleLike sends POST with Authorization header', async () => {
         const response = {
             id: '1',
             title: 'Test',
@@ -79,15 +79,35 @@ describe('articles-api', () => {
             tags: [],
             likesCount: 1,
             publishedAt: '2026-05-24',
+            likedByMe: true,
         }
         apiFetchMock.mockResolvedValue(response)
 
-        const result = await likeArticle('1', 'test-token')
+        const result = await toggleArticleLike('1', 'test-token')
 
         expect(apiFetchMock).toHaveBeenCalledWith('/articles/1/like', {
             method: 'POST',
             headers: { Authorization: 'Bearer test-token' },
         })
         expect(result).toEqual(response)
+    })
+
+    it('toggleArticleLike can return unlike response', async () => {
+        const response = {
+            id: '1',
+            title: 'Test',
+            excerpt: 'Excerpt',
+            category: 'News',
+            tags: [],
+            likesCount: 0,
+            publishedAt: '2026-05-24',
+            likedByMe: false,
+        }
+        apiFetchMock.mockResolvedValue(response)
+
+        const result = await toggleArticleLike('1', 'test-token')
+
+        expect(result.likedByMe).toBe(false)
+        expect(result.likesCount).toBe(0)
     })
 })

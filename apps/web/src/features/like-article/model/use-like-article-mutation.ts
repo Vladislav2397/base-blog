@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import type { ArticleDto } from '@/shared/types'
 
-import { articleQueryKeys, likeArticle } from '@/entities/article'
+import { articleQueryKeys, toggleArticleLike } from '@/entities/article'
 import { useAuthStore } from '@/features/auth'
 
 export function useLikeArticleMutation() {
@@ -14,7 +14,7 @@ export function useLikeArticleMutation() {
                 throw new Error('Требуется авторизация')
             }
 
-            return likeArticle(articleId, authStore.token)
+            return toggleArticleLike(articleId, authStore.token)
         },
         onSuccess: (updatedArticle, articleId) => {
             queryClient.setQueryData<ArticleDto>(
@@ -24,6 +24,7 @@ export function useLikeArticleMutation() {
                         ? {
                               ...current,
                               likesCount: updatedArticle.likesCount,
+                              likedByMe: updatedArticle.likedByMe,
                           }
                         : current,
             )

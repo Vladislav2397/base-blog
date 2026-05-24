@@ -5,6 +5,7 @@ import { In, Repository } from 'typeorm'
 
 import type {
     ArticleDto,
+    ArticleLikeResponseDto,
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
@@ -77,7 +78,10 @@ export class ArticlesService {
         return this.toArticle(article, likesCount)
     }
 
-    async like(articleId: string, userId: string): Promise<ArticlePreviewDto> {
+    async toggleLike(
+        articleId: string,
+        userId: string,
+    ): Promise<ArticleLikeResponseDto> {
         const article = await this.articlesRepository.findOneBy({
             id: articleId,
         })
@@ -91,13 +95,22 @@ export class ArticlesService {
             articleId,
         })
 
-        if (!existingLike) {
+        let likedByMe: boolean
+
+        if (existingLike) {
+            await this.articleLikesRepository.delete({ userId, articleId })
+            likedByMe = false
+        } else {
             await this.articleLikesRepository.save({ userId, articleId })
+            likedByMe = true
         }
 
         const likesCount = await this.getLikesCount(articleId)
 
-        return this.toPreview(article, likesCount)
+        return {
+            ...this.toPreview(article, likesCount),
+            likedByMe,
+        }
     }
 
     async findAllForAdmin(): Promise<ArticlesListResponseDto> {

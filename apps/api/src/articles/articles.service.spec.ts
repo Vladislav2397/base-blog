@@ -78,10 +78,10 @@ describe('ArticlesService', () => {
         articleLikesRepository = {
             findOneBy: jest.fn(),
             save: jest.fn(),
+            delete: jest.fn(),
             countBy: jest.fn(),
             find: jest.fn(),
             createQueryBuilder: jest.fn(),
-            delete: jest.fn(),
         }
 
         const module: TestingModule = await Test.createTestingModule({
@@ -171,35 +171,42 @@ describe('ArticlesService', () => {
         })
     })
 
-    describe('like', () => {
-        it('saves like and returns updated likesCount', async () => {
+    describe('toggleLike', () => {
+        it('saves like and returns likedByMe true', async () => {
             articlesRepository.findOneBy.mockResolvedValue(article3)
             articleLikesRepository.findOneBy.mockResolvedValue(null)
             articleLikesRepository.save.mockResolvedValue({})
             articleLikesRepository.countBy.mockResolvedValue(1)
 
-            const result = await service.like('3', 'user-1')
+            const result = await service.toggleLike('3', 'user-1')
 
             expect(articleLikesRepository.save).toHaveBeenCalledWith({
                 userId: 'user-1',
                 articleId: '3',
             })
             expect(result.likesCount).toBe(1)
+            expect(result.likedByMe).toBe(true)
         })
 
-        it('does not save duplicate like', async () => {
+        it('removes like when already liked', async () => {
             articlesRepository.findOneBy.mockResolvedValue(article1)
             articleLikesRepository.findOneBy.mockResolvedValue({
                 id: 'like-1',
                 userId: 'user-1',
                 articleId: '1',
             })
-            articleLikesRepository.countBy.mockResolvedValue(1)
+            articleLikesRepository.delete.mockResolvedValue({ affected: 1 })
+            articleLikesRepository.countBy.mockResolvedValue(0)
 
-            const result = await service.like('1', 'user-1')
+            const result = await service.toggleLike('1', 'user-1')
 
             expect(articleLikesRepository.save).not.toHaveBeenCalled()
-            expect(result.likesCount).toBe(1)
+            expect(articleLikesRepository.delete).toHaveBeenCalledWith({
+                userId: 'user-1',
+                articleId: '1',
+            })
+            expect(result.likesCount).toBe(0)
+            expect(result.likedByMe).toBe(false)
         })
     })
 

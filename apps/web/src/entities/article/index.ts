@@ -8,7 +8,7 @@ export {
     fetchArticle,
     fetchArticles,
     fetchLikedArticles,
-    likeArticle,
+    toggleArticleLike,
 } from './api/articles-api'
 export { articleQueryKeys } from './model/article-query-keys'
 export { useArticleQuery } from './model/use-article-query'

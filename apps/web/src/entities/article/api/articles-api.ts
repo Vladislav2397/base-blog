@@ -1,5 +1,9 @@
 import { apiFetch, createAuthHeaders } from '@/shared/api'
-import type { ArticleDto, ArticlePreviewDto } from '@/shared/types'
+import type {
+    ArticleDto,
+    ArticleLikeResponseDto,
+    ArticlePreviewDto,
+} from '@/shared/types'
 
 import type {
     ArticlesListParamsDto,
@@ -46,8 +50,8 @@ export function fetchLikedArticles(token: string) {
     })
 }
 
-export function likeArticle(articleId: string, token: string) {
-    return apiFetch<ArticlePreviewDto>(`/articles/${articleId}/like`, {
+export function toggleArticleLike(articleId: string, token: string) {
+    return apiFetch<ArticleLikeResponseDto>(`/articles/${articleId}/like`, {
         method: 'POST',
         headers: createAuthHeaders(token),
     })

@@ -1,15 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { storeToRefs } from 'pinia'
 
-import { useArticleQuery } from '@/entities/article'
+import { useArticleQuery, useLikedArticlesQuery } from '@/entities/article'
+import { useAuthStore } from '@/features/auth'
 import { LikeArticleButton } from '@/features/like-article'
 import { AppLink } from '@/shared/ui'
 
 const route = useRoute()
 const articleId = computed(() => String(route.params.id))
 
+const authStore = useAuthStore()
+const { token } = storeToRefs(authStore)
+
 const { data: article, isPending, isError, error } = useArticleQuery(articleId)
+const { data: likedArticles } = useLikedArticlesQuery(token)
+
+const isLiked = computed(() => {
+    if (article.value?.likedByMe !== undefined) {
+        return article.value.likedByMe
+    }
+
+    return (
+        likedArticles.value?.some(item => item.id === articleId.value) ?? false
+    )
+})
 </script>
 
 <template>
@@ -43,7 +59,8 @@ const { data: article, isPending, isError, error } = useArticleQuery(articleId)
 
             <LikeArticleButton
                 :article-id="article.id"
-                :likes-count="article.likesCount" />
+                :likes-count="article.likesCount"
+                :is-liked="isLiked" />
         </template>
     </article>
 </template>

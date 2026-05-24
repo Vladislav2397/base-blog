@@ -47,7 +47,7 @@ export class ArticlesController {
 
     @Post(':id/like')
     @UseGuards(AuthGuard)
-    like(@Param('id') id: string, @Req() request: Request) {
-        return this.articlesService.like(id, request.user!.id)
+    toggleLike(@Param('id') id: string, @Req() request: Request) {
+        return this.articlesService.toggleLike(id, request.user!.id)
     }
 }

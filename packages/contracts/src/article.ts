@@ -10,6 +10,11 @@ export interface ArticlePreviewDto {
 
 export interface ArticleDto extends ArticlePreviewDto {
     content: string
+    likedByMe?: boolean
+}
+
+export interface ArticleLikeResponseDto extends ArticlePreviewDto {
+    likedByMe: boolean
 }
 
 export interface ArticlesListParamsDto {

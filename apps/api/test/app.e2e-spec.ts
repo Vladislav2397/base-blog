@@ -5,6 +5,7 @@ import { Test, TestingModule } from '@nestjs/testing'
 import type {
     AdminUsersListResponseDto,
     ArticleDto,
+    ArticleLikeResponseDto,
     ArticlePreviewDto,
     ArticlesListResponseDto,
     AuthResponseDto,
@@ -317,7 +318,7 @@ describe('BaseBlog API (e2e)', () => {
                 .expect(401)
         })
 
-        it('/api/articles/:id/like (POST) is idempotent', async () => {
+        it('/api/articles/:id/like (POST) toggles like and unlike', async () => {
             const loginResponse = await request(app.getHttpServer())
                 .post('/api/auth/login')
                 .send({ email: 'user@example.com', password: 'password123' })
@@ -325,18 +326,34 @@ describe('BaseBlog API (e2e)', () => {
 
             const { token } = getBody<AuthResponseDto>(loginResponse)
 
-            const first = await request(app.getHttpServer())
+            const liked = await request(app.getHttpServer())
                 .post('/api/articles/3/like')
                 .set('Authorization', `Bearer ${token}`)
                 .expect(201)
 
-            const second = await request(app.getHttpServer())
+            const likedBody = getBody<ArticleLikeResponseDto>(liked)
+            expect(likedBody.likesCount).toBe(1)
+            expect(likedBody.likedByMe).toBe(true)
+
+            const unliked = await request(app.getHttpServer())
                 .post('/api/articles/3/like')
                 .set('Authorization', `Bearer ${token}`)
                 .expect(201)
 
-            expect(getBody<ArticlePreviewDto>(first).likesCount).toBe(1)
-            expect(getBody<ArticlePreviewDto>(second).likesCount).toBe(1)
+            const unlikedBody = getBody<ArticleLikeResponseDto>(unliked)
+            expect(unlikedBody.likesCount).toBe(0)
+            expect(unlikedBody.likedByMe).toBe(false)
+
+            return request(app.getHttpServer())
+                .get('/api/articles/liked')
+                .set('Authorization', `Bearer ${token}`)
+                .expect(200)
+                .expect(response => {
+                    const body = getBody<ArticlePreviewDto[]>(response)
+                    expect(
+                        body.some(article => article.id === '3'),
+                    ).toBe(false)
+                })
         })
     })
 })

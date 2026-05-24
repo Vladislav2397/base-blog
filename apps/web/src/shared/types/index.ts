@@ -1,5 +1,6 @@
 export type {
     ArticleDto,
+    ArticleLikeResponseDto,
     ArticlePreviewDto,
     ArticlesListParamsDto,
     ArticlesListResponseDto,
